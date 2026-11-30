@@ -4,7 +4,7 @@ L'application des Jeux des Zones Europe AEFE-UNSS, du 24 au 28 mai 2027 à Cheil
 
 Elle réunit au même endroit le programme, les épreuves, les délégations, les résultats, le classement, les annonces de l'organisation, le dossier administratif et l'espace de dépôt.
 
-**Adresse prévue :** https://cedricdeanaz-png.github.io/jeux-des-zones-europe-2027/
+**Adresse :** https://cedricdeanaz-png.github.io/Jeux-des-zones-Europe/
 
 ## Ce que contient ce dépôt
 
@@ -22,7 +22,7 @@ Elle réunit au même endroit le programme, les épreuves, les délégations, le
 
 ## Mettre en ligne
 
-1. Sur GitHub, créer un dépôt public nommé `jeux-des-zones-europe-2027`, tout en minuscules.
+1. Sur GitHub, créer un dépôt public nommé `Jeux-des-zones-Europe` (nom actuel du dépôt).
 2. Cliquer sur « uploading an existing file », puis déposer tous les fichiers de ce dossier.
 3. Valider avec « Commit changes ».
 4. Ouvrir Settings, puis Pages. Dans « Branch », choisir `main` et `/ (root)`, puis Save.
