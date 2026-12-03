@@ -683,13 +683,17 @@ const PLACES_PAR_ZONE = 6;
 /* Délégations : ajouter une ligne par équipe retenue.
    Exemple : { id:'ankara', zone:'zese', etab:'Lycée français Charles-de-Gaulle', ville:'Ankara', pays:'Turquie', drapeau:'🇹🇷', drive:'https://drive.google.com/…' } */
 const ORGANISATEUR = { id: 'lfadn', zone: 'zese', etab: 'Lycée français Anna de Noailles', ville: 'Bucarest', pays: 'Roumanie', drapeau: '🇷🇴' };
-/* Établissements engagés (export Démarches simplifiées du 2 décembre 2026, dossiers déposés et en instruction).
+/* Établissements attendus (liste de l'organisation du 3 décembre 2026 : dossiers Démarches simplifiées et établissements invités).
+   note : précision affichée sur la carte (ex. 'À confirmer').
    equipes : 2 si l'établissement vient avec deux équipes (1 par défaut). */
 const DELEGATIONS = [
   { id: 'lfadn', zone: 'zese', etab: 'Lycée français Anna de Noailles', ville: 'Bucarest', pays: 'Roumanie', drapeau: '🇷🇴' },
   { id: 'nicosie', zone: 'zese', etab: 'École franco-chypriote de Nicosie', ville: 'Nicosie', pays: 'Chypre', drapeau: '🇨🇾' },
   { id: 'manosque', zone: 'zese', etab: 'École internationale PACA', ville: 'Manosque', pays: 'France', drapeau: '🇫🇷' },
   { id: 'ankara', zone: 'zese', etab: 'Lycée français Charles de Gaulle', ville: 'Ankara', pays: 'Turquie', drapeau: '🇹🇷' },
+  { id: 'istanbul', zone: 'zese', etab: 'Lycée français Pierre Loti', ville: 'Istanbul', pays: 'Turquie', drapeau: '🇹🇷' },
+  { id: 'athenes', zone: 'zese', etab: 'Lycée franco-hellénique Eugène Delacroix', ville: 'Athènes', pays: 'Grèce', drapeau: '🇬🇷' },
+  { id: 'rome', zone: 'zese', etab: 'Lycée Chateaubriand', ville: 'Rome', pays: 'Italie', drapeau: '🇮🇹', note: 'À confirmer' },
   { id: 'prague', zone: 'zeco', etab: 'Lycée français de Prague', ville: 'Prague', pays: 'République tchèque', drapeau: '🇨🇿' },
   { id: 'vienne', zone: 'zeco', etab: 'Lycée français de Vienne', ville: 'Vienne', pays: 'Autriche', drapeau: '🇦🇹' },
   { id: 'erevan', zone: 'zeco', etab: 'Lycée français Anatole France', ville: 'Erevan', pays: 'Arménie', drapeau: '🇦🇲' },
@@ -697,7 +701,9 @@ const DELEGATIONS = [
   { id: 'la-haye', zone: 'zenos', etab: 'Lycée Van Gogh', ville: 'La Haye', pays: 'Pays-Bas', drapeau: '🇳🇱' },
   { id: 'oslo', zone: 'zenos', etab: `Lycée français d'Oslo`, ville: 'Oslo', pays: 'Norvège', drapeau: '🇳🇴' },
   { id: 'luxembourg', zone: 'zenos', etab: 'Vauban, École et Lycée français de Luxembourg', ville: 'Luxembourg', pays: 'Luxembourg', drapeau: '🇱🇺' },
+  { id: 'londres', zone: 'zenos', etab: 'Lycée français Charles de Gaulle', ville: 'Londres', pays: 'Royaume-Uni', drapeau: '🇬🇧' },
   { id: 'madrid', zone: 'iberique', etab: 'Lycée français de Madrid', ville: 'Madrid', pays: 'Espagne', drapeau: '🇪🇸' },
+  { id: 'barcelone', zone: 'iberique', etab: 'Lycée français de Barcelone', ville: 'Barcelone', pays: 'Espagne', drapeau: '🇪🇸' },
   { id: 'lisbonne', zone: 'iberique', etab: 'Lycée français Charles Lepierre', ville: 'Lisbonne', pays: 'Portugal', drapeau: '🇵🇹' }
 ];
 
@@ -708,31 +714,31 @@ const EPREUVES = [
   { id: 'montee', nom: 'Montée impossible', picto: 's-montee', jour: 'Mardi 25 mai', lieu: 'Complexe Cheile Grădiștei',
     accroche: `Relais d'obstacles en côte.`,
     principe: `Chaque coureur monte à son tour la piste de ski jalonnée d'obstacles. En haut, un juge donne le départ du relayeur suivant.`,
-    reglement: 'reglements/JZE2027_Montee-impossible_1_Reglement.pdf', feuille: 'reglements/JZE2027_Montee-impossible_5_Feuille_de_course.pdf' },
+    reglement: 'https://cedricdeanaz-png.github.io/Jeux-des-zones-Europe/reglements/JZE2027_Montee-impossible_1_Reglement.pdf', feuille: 'https://cedricdeanaz-png.github.io/Jeux-des-zones-Europe/reglements/JZE2027_Montee-impossible_5_Feuille_de_course.pdf', feuilleNom: 'Feuille de course' },
   { id: 'rugby-flag', nom: 'Rugby-flag', picto: 's-rugby', jour: 'Mardi 25 mai', lieu: 'Complexe Cheile Grădiștei',
     accroche: 'Le rugby sans contact.',
     principe: `Rugby sans plaquage : pour arrêter le porteur de balle, on lui arrache un des rubans accrochés à sa ceinture.`,
-    reglement: 'reglements/JZE2027_Rugby-flag_1_Reglement.pdf', feuille: 'reglements/JZE2027_Rugby-flag_5_Feuille_de_match.pdf' },
+    reglement: 'https://cedricdeanaz-png.github.io/Jeux-des-zones-Europe/reglements/JZE2027_Rugby-flag_1_Reglement.pdf', feuille: 'https://cedricdeanaz-png.github.io/Jeux-des-zones-Europe/reglements/JZE2027_Rugby-flag_5_Feuille_de_match.pdf', feuilleNom: 'Feuille de match' },
   { id: 'orientation', nom: `Course d'orientation`, picto: 's-co', jour: 'Mercredi 26 mai', lieu: 'Brașov',
     accroche: `En équipe, dans les rues de Brașov.`,
     principe: `Toute l'équipe, groupée et accompagnée, retrouve les balises de sa carte dans le centre historique. Classement au temps.`,
-    reglement: 'reglements/JZE2027_Course-orientation_1_Reglement.pdf', feuille: 'reglements/JZE2027_Course-orientation_5_Carton_de_course.pdf' },
+    reglement: 'https://cedricdeanaz-png.github.io/Jeux-des-zones-Europe/reglements/JZE2027_Course-orientation_1_Reglement.pdf', feuille: 'https://cedricdeanaz-png.github.io/Jeux-des-zones-Europe/reglements/JZE2027_Course-orientation_5_Carton_de_course.pdf', feuilleNom: 'Carton de course' },
   { id: 'volley', nom: 'Volleyball sur gazon', picto: 's-volley', jour: 'Mercredi 26 mai (poules) · jeudi 27 mai (phase finale)', lieu: 'Complexe Cheile Grădiștei',
     accroche: 'Phase de poules puis phase finale.',
     principe: `Un tournoi de volley joué sur herbe : poules le mercredi, phase finale le jeudi.`,
-    reglement: 'reglements/JZE2027_Volleyball_1_Reglement.pdf', feuille: 'reglements/JZE2027_Volleyball_5_Feuille_de_match.pdf' },
+    reglement: 'https://cedricdeanaz-png.github.io/Jeux-des-zones-Europe/reglements/JZE2027_Volleyball_1_Reglement.pdf', feuille: 'https://cedricdeanaz-png.github.io/Jeux-des-zones-Europe/reglements/JZE2027_Volleyball_5_Feuille_de_match.pdf', feuilleNom: 'Feuille de match' },
   { id: 'bike-run', nom: 'Bike & run', picto: 's-bike', jour: 'Jeudi 27 mai', lieu: 'Complexe Cheile Grădiștei',
     accroche: `Un vélo pour deux, en relais.`,
     principe: `Trois binômes mixtes se relaient. Dans chaque binôme, l'un court, l'autre pédale, et on échange le vélo sans jamais s'éloigner de plus de 10 m.`,
-    reglement: 'reglements/JZE2027_Bike-and-run_1_Reglement.pdf', feuille: 'reglements/JZE2027_Bike-and-run_5_Feuille_de_course.pdf' },
+    reglement: 'https://cedricdeanaz-png.github.io/Jeux-des-zones-Europe/reglements/JZE2027_Bike-and-run_1_Reglement.pdf', feuille: 'https://cedricdeanaz-png.github.io/Jeux-des-zones-Europe/reglements/JZE2027_Bike-and-run_5_Feuille_de_course.pdf', feuilleNom: 'Feuille de course' },
   { id: 'laser-run', nom: 'Laser-run', picto: 's-laser', jour: 'Jeudi 27 mai', lieu: 'Complexe Cheile Grădiștei',
     accroche: `Courir, viser, repartir, en relais.`,
     principe: `Six relayeurs se succèdent : course à pied et tir au pistolet laser. Il faut rester précis malgré l'effort.`,
-    reglement: 'reglements/JZE2027_Laser-run_1_Reglement.pdf', feuille: 'reglements/JZE2027_Laser-run_5_Feuille_de_course.pdf' },
+    reglement: 'https://cedricdeanaz-png.github.io/Jeux-des-zones-Europe/reglements/JZE2027_Laser-run_1_Reglement.pdf', feuille: 'https://cedricdeanaz-png.github.io/Jeux-des-zones-Europe/reglements/JZE2027_Laser-run_5_Feuille_de_course.pdf', feuilleNom: 'Feuille de course' },
   { id: 'danse', nom: 'Battle de danse', picto: 's-danse', jour: 'Jeudi 27 mai (soirée de clôture)', lieu: 'Salle de réception, sur scène',
     accroche: 'La battle de la soirée de clôture.',
     principe: `Une battle de danse sur la scène de la salle de réception, lors de la soirée de clôture. Son format est fixé par les jeunes organisateurs : le règlement est encore provisoire.`,
-    reglement: 'reglements/JZE2027_Defi-danse_1_Reglement.pdf', feuille: 'reglements/JZE2027_Defi-danse_5_Fiche_de_jugement.pdf' }
+    reglement: 'https://cedricdeanaz-png.github.io/Jeux-des-zones-Europe/reglements/JZE2027_Defi-danse_1_Reglement.pdf', feuille: 'https://cedricdeanaz-png.github.io/Jeux-des-zones-Europe/reglements/JZE2027_Defi-danse_5_Fiche_de_jugement.pdf', feuilleNom: 'Fiche de jugement' }
 ];
 
 /* Programme prévisionnel (dossier de présentation). type : sport | culture | ceremonie | orga */
@@ -1044,9 +1050,9 @@ V.epreuves = () => `<div class="stack">
   </div>`;
 
 V.reglements = () => `<div class="stack">
-  <div class="card glass"><p class="lead">Les règlements et les feuilles de match ou de course de toutes les épreuves, en version claire, à consulter ou à imprimer. Une fois ouverts, ils restent disponibles hors ligne.</p></div>
+  <div class="card glass"><p class="lead">Les règlements, les feuilles de match et de course et la fiche de jugement de toutes les épreuves, en version claire, à consulter ou à imprimer. Une fois ouverts, ils restent disponibles hors ligne.</p></div>
   <div class="grid g2">${EPREUVES.filter(e => e.reglement).map(e => `<div class="card glass"><div class="row" style="gap:12px;align-items:center"><span class="picto">${ic(e.picto)}</span><h3>${esc(e.nom)}</h3></div>
-    <div class="row" style="margin-top:10px">${btnLien(e.reglement, 'Règlement', 'i-file')}${btnLien(e.feuille, 'Feuille à imprimer', 'i-file')}</div></div>`).join('')}</div>
+    <div class="row" style="margin-top:10px">${btnLien(e.reglement, 'Règlement', 'i-file')}${btnLien(e.feuille, e.feuilleNom, 'i-file')}</div></div>`).join('')}</div>
   </div>`;
 
 function ficheEpreuve(id) {
@@ -1057,14 +1063,14 @@ function ficheEpreuve(id) {
     <p class="eyebrow">Le principe</p><p>${esc(e.principe)}</p>
     <hr class="aile">
     <p class="eyebrow" style="margin-bottom:8px">Le règlement et la feuille</p>
-    ${e.reglement ? `<div class="row">${btnLien(e.reglement, 'Règlement', 'i-file')}${btnLien(e.feuille, 'Feuille à imprimer', 'i-file')}</div>
+    ${e.reglement ? `<div class="row">${btnLien(e.reglement, 'Règlement', 'i-file')}${btnLien(e.feuille, e.feuilleNom, 'i-file')}</div>
     <p class="small muted" style="margin-top:8px">Documents en version claire, à consulter ou à imprimer. Ils restent disponibles hors ligne une fois ouverts.</p>` : `<p class="muted">Règlement à venir.</p>`}
     ${res.length ? `<hr class="aile"><p class="eyebrow" style="margin-bottom:8px">Podium${estDemo() ? ' (exemple fictif)' : ''}</p><ul>${res.map((r, i) => `<li class="row" style="margin:6px 0"><span class="rang r${i + 1}">${i + 1}</span><b>${esc(r.delegation)}</b><span class="muted">${esc(r.perf)}</span></li>`).join('')}</ul>` : ''}
     <div class="row" style="margin-top:14px"><button class="btn-croc" type="button" data-act="voir-res" data-id="${e.id}">${ic('i-trophy')}Tous les résultats</button></div>`);
 }
 
 V.delegations = () => {
-  const carte = d => `<button class="deleg glass" type="button" data-act="deleg" data-id="${d.id}">${etat.moi && etat.moi.startsWith(`${d.etab}, ${d.ville}`) ? ic('i-star', 'fill etoile') : ''}<span class="drap">${d.drapeau || ''}</span><h3>${esc(d.etab)}</h3><span class="muted">${esc(d.ville)}, ${esc(d.pays)}</span>${d.equipes > 1 ? `<span class="pill">${d.equipes} équipes</span>` : ''}</button>`;
+  const carte = d => `<button class="deleg glass" type="button" data-act="deleg" data-id="${d.id}">${etat.moi && etat.moi.startsWith(`${d.etab}, ${d.ville}`) ? ic('i-star', 'fill etoile') : ''}<span class="drap">${d.drapeau || ''}</span><h3>${esc(d.etab)}</h3><span class="muted">${esc(d.ville)}, ${esc(d.pays)}</span>${d.equipes > 1 ? `<span class="pill">${d.equipes} équipes</span>` : ''}${d.note ? `<span class="pill">${esc(d.note)}</span>` : ''}</button>`;
   return `<div class="stack">
   <div class="card glass"><p class="lead">Les établissements engagés à ce jour, zone par zone. La liste se complète au fil des confirmations.</p>
     <div class="row" style="margin-top:12px"><label for="moi" style="font-weight:800">Ma délégation</label>
