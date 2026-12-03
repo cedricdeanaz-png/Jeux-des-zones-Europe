@@ -197,6 +197,11 @@ ul{margin:0;padding:0;list-style:none}
 .pill.ceremonie{background:rgba(216,30,60,.22);border-color:rgba(216,30,60,.6)}
 .pill.ok{background:rgba(73,181,135,.22);border-color:rgba(73,181,135,.6)}
 .pill.alerte{background:var(--blood);color:#fff;border-color:transparent}
+.pieces{display:grid;gap:8px;margin-top:14px}
+.piece{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;padding:10px 14px;border:1px solid var(--line);border-radius:14px;background:var(--glass-2)}
+.piece h3{font-size:1rem}
+.dep-btn{cursor:pointer;display:inline-flex;align-items:center;gap:6px}
+.dep-btn .ic{width:16px;height:16px}
 .pill.attente{border-style:dashed}
 .row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
 .between{justify-content:space-between}
@@ -658,6 +663,8 @@ const CONFIG = {
   // Coup d'envoi : lundi 24 mai 2027 à 0 h, heure de Bucarest (UTC+3 en mai)
   coupEnvoiUTC: Date.UTC(2027, 4, 23, 21, 0, 0),
   mailLigue: 'zeseligue@gmail.com',
+  // Adresse de l'application web Google qui reçoit les dépôts (voir depot/Code.gs). Laisser '' tant qu'elle n'est pas installée.
+  depotURL: '',
   liens: {
     site: 'https://cheilegradistei.ro',
     carte: 'https://www.google.com/maps/search/?api=1&query=Complexul+Cheile+Gradistei+Fundata',
@@ -781,7 +788,7 @@ const ANNONCES = [
   { titre: 'Retour le vendredi 28 mai : pas de vol trop tôt', tag: 'Conseil',
     texte: `Comptez environ 2 h 30 de route jusqu'à l'aéroport Henri-Coandă (Otopeni) : réservez un vol en toute fin de matinée au plus tôt, idéalement à partir du début d'après-midi. Si aucun vol ne convient, préférez un retour le samedi, avec une nuit à Bucarest à la charge de l'équipe : c'est aussi l'occasion de visiter la ville.`, vers: 'infos' },
   { titre: 'Dossier administratif : dépôt pour le 15 avril 2027', tag: 'Rappel',
-    texte: `Les fiches 2, 3, 4, 5 et 6 sont à compléter et à déposer sur le Drive de votre établissement pour le 15 avril 2027.`, vers: 'dossier' },
+    texte: `Les fiches 2, 3, 4, 5 et 6 sont à compléter et à déposer dans l'application, rubrique « Dossier administratif », pour le 15 avril 2027.`, vers: 'dossier' },
   { titre: 'Arrivée le lundi 24 mai avant 17 h', tag: 'Rappel',
     texte: `L'arrivée sur site avant 17 h est impérative. Le transfert depuis l'aéroport dure environ 2 h 30 : pensez-y en réservant vos vols.`, vers: 'infos' },
   { titre: 'Besoin d\'un visa ? Fiche 7 dès maintenant', tag: 'Rappel',
@@ -812,10 +819,27 @@ const FICHES = [
     d: `En français et en anglais. À transmettre le plus tôt possible.` }
 ];
 
+/* Pièces à déposer, ligne par ligne. par : 'deleg' (1 par délégation), 'eleve' (8 par équipe),
+   'adulte' (2 par équipe), 'option' (si besoin). Les identifiants sont les mêmes que dans depot/Code.gs. */
+const PIECES = [
+  { id: 'eng', nom: `Fiche d'engagement de l'établissement`, par: 'deleg', quand: '2026-12-16' },
+  { id: 'f1', nom: 'Fiche 1 : Finance', par: 'deleg', quand: '2026-12-16' },
+  { id: 'vir', nom: 'Justificatif du premier virement', par: 'deleg', quand: '2026-12-16' },
+  { id: 'f2', nom: 'Fiche 2 : Autorisation parentale', par: 'eleve', quand: '2027-04-15' },
+  { id: 'f3', nom: `Fiche 3 : Droit à l'image, adulte`, par: 'adulte', quand: '2027-04-15' },
+  { id: 'f3b', nom: `Fiche 3 bis : Droit à l'image, mineur`, par: 'eleve', quand: '2027-04-15' },
+  { id: 'f4', nom: `Fiche 4 : Attestation d'assurance`, par: 'deleg', quand: '2027-04-15' },
+  { id: 'ariane', nom: 'Capture de l\'inscription sur Ariane', par: 'option', note: 'Ressortissants français', quand: '2027-04-15' },
+  { id: 'ast', nom: 'Autorisation de sortie du territoire (CERFA 15646*01)', par: 'option', note: 'Élèves venant de France', quand: '2027-04-15' },
+  { id: 'f5', nom: 'Fiche 5 : Savoir-nager', par: 'eleve', quand: '2027-04-15' },
+  { id: 'f6', nom: 'Fiche 6 : Charte de participation', par: 'eleve', quand: '2027-04-15' },
+  { id: 'f7', nom: 'Fiches 7 et 7 bis : Visa', par: 'option', note: 'Seulement si un visa est nécessaire', quand: '' }
+];
+
 const ECHEANCES = [
   { date: '2026-12-16', t: `Fiche d'engagement, fiche 1 et premier virement`, d: 'Date reportée au 16 décembre 2026.' },
   { date: '2026-11-13', t: 'Publication de la liste des participants', d: 'Semaine du 9 au 13 novembre 2026.' },
-  { date: '2027-04-15', t: 'Dépôt des fiches 2 à 6', d: 'Sur le Drive de votre établissement.' },
+  { date: '2027-04-15', t: 'Dépôt des fiches 2 à 6', d: `Dans l'application, rubrique « Dossier administratif ».` },
   { date: '2027-05-24', t: 'Accueil des délégations', d: 'Arrivée sur site avant 17 h.' },
   { date: '2027-05-28', t: 'Départ', d: `Navette retour vers l'aéroport. Vols en fin de matinée au plus tôt, idéalement l'après-midi.` }
 ];
@@ -935,7 +959,8 @@ let etatFeuille = '';
 const etat = {
   jour: 0, filtre: 'tout', epreuve: EPREUVES[0].id,
   moi: store.get('moi', ''), faites: store.get('fiches', {}), vues: store.get('annonces', 0),
-  nEleves: 8, nAdultes: 2
+  nEleves: 8, nAdultes: 2,
+  depot: Object.assign({ ok: false, envoi: false }, store.get('depot', {}))
 };
 const equipes = () => DELEGATIONS.flatMap(d => (d.equipes > 1 ? Array.from({ length: d.equipes }, (_, i) => `${d.etab}, ${d.ville} (équipe ${i + 1})`) : [`${d.etab}, ${d.ville}`])).concat(estDemo() ? DEMO_EQUIPES : []);
 
@@ -1095,7 +1120,7 @@ function ficheDeleg(id) {
   ouvrir(`<h2 id="modal-titre">${d.drapeau || ''} ${esc(d.etab)}</h2>
     <div class="row" style="margin:10px 0"><span class="pill">${ic('i-pin')}${esc(d.ville)}, ${esc(d.pays)}</span><span class="pill">Zone ${esc(z.nom)}</span></div>
     <dl class="kv"><dt>${ic('i-users')}Équipe</dt><dd>${d.equipes > 1 ? `${d.equipes} équipes de 8 élèves (4 filles, 4 garçons)` : '8 élèves (4 filles, 4 garçons)'} et 2 accompagnateurs</dd>
-    <dt>${ic('i-up')}Espace de dépôt</dt><dd>${d.drive ? `<a href="${esc(d.drive)}" target="_blank" rel="noopener">Ouvrir le Drive de la délégation</a>` : `Le lien du Drive est transmis à l'établissement par l'organisation.`}</dd></dl>
+    <dt>${ic('i-up')}Espace de dépôt</dt><dd><a href="#dossier">Déposer les pièces dans « Dossier administratif »</a>, avec le code transmis par l'organisation.</dd></dl>
     <div class="row" style="margin-top:16px"><button class="btn-croc" type="button" data-act="choisir-moi" data-nom="${esc(nom)}">${ic('i-star')}C'est ma délégation</button></div>`);
 }
 
@@ -1141,11 +1166,64 @@ V.jeunes = () => `<div class="stack"><div class="grid g2">
 V.galerie = () => `<div class="stack">${carrousel('Le site en images')}
   <div class="grid g3">${[['Album photos', 'Compétitions, cérémonies et moments partagés.', 'albumPhotos', 'i-img'], ['Médias officiels', 'Visuels, logos, affiches et photos de presse.', 'mediasOfficiels', 'i-star'], ['Vidéos', 'Résumés, finales et temps forts.', 'videos', 'i-cam']].map(([t, d, k, p]) => `<div class="depot glass"><span class="picto">${ic(p)}</span><h3>${t}</h3><p class="muted">${d}</p><div>${btnLien(CONFIG.liens[k], 'Ouvrir')}</div></div>`).join('')}</div></div>`;
 
+/* ---------- Dépôt des pièces ---------- */
+const attendu = (p, eq) => p.par === 'deleg' ? 1 : p.par === 'eleve' ? 8 * eq : p.par === 'adulte' ? 2 * eq : 0;
+function blocDepot() {
+  const d = etat.depot, eq = d.equipes || 1, a = auj();
+  const lignes = PIECES.map(p => {
+    const att = attendu(p, eq), n = d.ok ? (d.etat?.[p.id] || 0) : null;
+    const qui = p.par === 'deleg' ? 'Une pour la délégation' : p.par === 'eleve' ? `Une par élève (${8 * eq})` : p.par === 'adulte' ? `Une par accompagnateur (${2 * eq})` : p.note;
+    const etatPill = n === null ? '' : att ? `<span class="pill ${n >= att ? 'ok' : ''}">${n} / ${att}</span>` : `<span class="pill ${n ? 'ok' : ''}">${n} déposé${n > 1 ? 's' : ''}</span>`;
+    const quand = p.quand ? `${dateFr(p.quand)}${p.quand < a ? ' · échéance passée' : ''}` : 'Le plus tôt possible';
+    return `<div class="piece"><div><h3>${esc(p.nom)}</h3><p class="small muted">${esc(qui)} · ${quand}</p></div>
+      <div class="row" style="gap:8px;justify-content:flex-end">${etatPill}${d.ok ? `<label class="copy dep-btn">${ic('i-up')}Déposer<input type="file" multiple accept="application/pdf,image/*" data-act="dep-fichier" data-piece="${p.id}" hidden ${d.envoi ? 'disabled' : ''}></label>` : ''}</div></div>`;
+  }).join('');
+  let tete;
+  if (!CONFIG.depotURL) tete = `<p class="muted">Le dépôt en ligne ouvre prochainement. Chaque établissement recevra un code de délégation pour déposer ses pièces ici, ligne par ligne. Voici dès maintenant la liste des pièces attendues.</p>`;
+  else if (!d.ok) {
+    const moi = DELEGATIONS.find(x => etat.moi && etat.moi.startsWith(`${x.etab}, ${x.ville}`));
+    const sel = d.deleg || moi?.id || '';
+    tete = `<p class="muted">Choisissez votre délégation et saisissez le code transmis par l'organisation. Les pièces déposées ne sont visibles que par l'équipe d'organisation.</p>
+      <div class="row" style="margin-top:10px"><select id="dep-deleg" aria-label="Délégation"><option value="">Votre délégation…</option>${DELEGATIONS.map(x => `<option value="${x.id}" ${x.id === sel ? 'selected' : ''}>${esc(x.etab)}, ${esc(x.ville)}</option>`).join('')}</select>
+      <input id="dep-code" type="text" inputmode="text" autocomplete="off" autocapitalize="characters" maxlength="12" placeholder="Code" aria-label="Code de délégation" value="${esc(d.code || '')}" style="flex:0 1 140px;text-transform:uppercase">
+      <button class="btn-croc" type="button" data-act="dep-acces" ${d.envoi ? 'disabled' : ''}>${ic('i-up')}Accéder</button></div>`;
+  } else tete = `<div class="row between"><p><b>${esc(d.etab)}</b> · ${eq} équipe${eq > 1 ? 's' : ''}</p><button class="copy" type="button" data-act="dep-sortir">Changer de délégation</button></div>
+      <p class="small muted" style="margin-top:6px">PDF, JPG ou PNG, 10 Mo au plus par fichier. Les fichiers sont renommés automatiquement au format Lycée_Ville_Pays. Vous pouvez en déposer plusieurs à la fois.</p>`;
+  return `<div class="card glass" id="depot-bloc"><h2>${ic('i-up')}Déposer les pièces de ma délégation</h2>${tete}<div class="pieces">${lignes}</div></div>`;
+}
+async function depotAppel(q) {
+  const r = await fetch(CONFIG.depotURL, { method: 'POST', body: JSON.stringify(q) });
+  const j = await r.json(); if (!j.ok) throw new Error(j.erreur || 'Erreur'); return j;
+}
+async function depotAcces() {
+  const deleg = $('#dep-deleg')?.value, code = ($('#dep-code')?.value || '').trim().toUpperCase();
+  if (!deleg || !code) return toast('Choisissez la délégation et saisissez le code');
+  Object.assign(etat.depot, { deleg, code, envoi: true }); rendre('dossier');
+  try {
+    const j = await depotAppel({ action: 'etat', deleg, code });
+    Object.assign(etat.depot, { ok: true, deleg, code, etab: j.etab, equipes: j.equipes, etat: j.etat });
+    store.set('depot', { deleg, code }); toast('Espace de dépôt ouvert');
+  } catch (e) { toast(e.message === 'Failed to fetch' ? 'Pas de connexion : réessayez' : e.message); }
+  etat.depot.envoi = false; rendre('dossier');
+}
+const lireBase64 = f => new Promise((ok, ko) => { const r = new FileReader(); r.onload = () => ok(String(r.result).split(',')[1]); r.onerror = ko; r.readAsDataURL(f); });
+async function depotEnvoyer(piece, fichiers) {
+  const d = etat.depot; d.envoi = true; rendre('dossier'); let n = 0;
+  for (const f of fichiers) {
+    if (f.size > 10 * 1024 * 1024) { toast(`${f.name} : 10 Mo au plus`); continue; }
+    toast(`Envoi de ${f.name}…`);
+    try { const j = await depotAppel({ action: 'deposer', deleg: d.deleg, code: d.code, piece, nom: f.name, type: f.type || 'application/pdf', data: await lireBase64(f) }); d.etat = j.etat; n++; }
+    catch (e) { toast(`${f.name} : ${e.message === 'Failed to fetch' ? 'pas de connexion' : e.message}`); }
+  }
+  d.envoi = false; rendre('dossier'); if (n) toast(n > 1 ? `${n} fichiers déposés` : 'Fichier déposé');
+}
+
 V.dossier = () => {
   const n = FICHES.filter(f => etat.faites[f.id]).length, pc = Math.round(n / FICHES.length * 100), a = auj();
   return `<div class="stack">
   <div class="card glass"><div class="row" style="gap:18px;flex-wrap:nowrap"><div class="lunaison" style="--p:${pc}"><b>${n}/${FICHES.length}</b></div>
-    <div><h2>Mon suivi du dossier</h2><p class="muted">Cochez chaque fiche déposée : la lune se remplit. Ce suivi reste sur cet appareil, il ne remplace pas le dépôt sur le Drive.</p></div></div></div>
+    <div><h2>Mon suivi du dossier</h2><p class="muted">Cochez chaque fiche prête : la lune se remplit. Ce suivi reste sur cet appareil, il ne remplace pas le dépôt ci-dessous.</p></div></div></div>
+  ${blocDepot()}
   <div class="grid g2">
     <div class="stack" style="gap:10px">${FICHES.map(f => `<div class="fiche ${etat.faites[f.id] ? 'faite' : ''}"><input type="checkbox" id="fi-${f.id}" data-act="fiche" data-id="${f.id}" ${etat.faites[f.id] ? 'checked' : ''} aria-label="${esc(f.nom)} déposée">
       <div><h3><label for="fi-${f.id}">${esc(f.nom)}</label></h3><p class="small" style="font-weight:800">${esc(f.qui)}</p><p class="small muted">${esc(f.d)}</p>
@@ -1163,11 +1241,11 @@ V.dossier = () => {
 V.depot = () => {
   const a = auj(), ouvert = a <= '2027-04-15';
   return `<div class="stack">
-  <div class="card glass"><div class="row between"><p class="lead">Chaque établissement dispose d'un espace Drive personnel, visible seulement par lui et par l'équipe d'organisation. Les images des Jeux se partagent dans les albums communs.</p></div></div>
+  <div class="card glass"><div class="row between"><p class="lead">Les pièces du dossier administratif se déposent dans « Dossier administratif », avec le code de votre délégation : elles ne sont visibles que par l'équipe d'organisation. Les images des Jeux se partagent dans les albums communs.</p></div></div>
   <div class="grid g2w">
-    <div class="depot glass"><span class="picto">${ic('i-file')}</span><h3>Le dossier de ma délégation</h3><p class="muted">Fiches signées, attestations d'assurance, capture Ariane. Le lien de votre espace vous est transmis par l'organisation.</p>
+    <div class="depot glass"><span class="picto">${ic('i-file')}</span><h3>Le dossier de ma délégation</h3><p class="muted">Fiches signées, attestations d'assurance, capture Ariane : tout se dépose ligne par ligne, avec le code transmis par l'organisation.</p>
       <div class="row"><span class="pill ${ouvert ? 'ok' : 'alerte'}">${ouvert ? `Dépôt ouvert jusqu'au 15 avril 2027 · ${delai('2027-04-15')}` : 'Dépôt clos depuis le 15 avril 2027'}</span></div>
-      <div class="row">${(() => { const d = DELEGATIONS.find(x => etat.moi && etat.moi.startsWith(`${x.etab}, ${x.ville}`)); return d?.drive ? btnLien(d.drive, 'Ouvrir mon Drive', 'i-up') : `<a class="btn-croc sombre" href="#delegations">Choisir ma délégation</a>`; })()}<a class="btn-croc sombre" href="#dossier">Voir les fiches</a></div></div>
+      <div class="row"><a class="btn-croc" href="#dossier">${ic('i-up')}Déposer mes pièces</a></div></div>
     <div class="depot glass"><span class="picto">${ic('i-img')}</span><h3>Album photos</h3><p class="muted">Vos photos des compétitions, des cérémonies et des moments partagés. Le dépôt demande un compte connecté et un accès accordé par l'organisation.</p><div>${btnLien(CONFIG.liens.albumPhotos, 'Consulter ou déposer', 'i-up')}</div></div>
     <div class="depot glass"><span class="picto">${ic('i-star')}</span><h3>Médias officiels</h3><p class="muted">Photos en haute résolution, visuels, logos et affiches pour votre communication.</p><div>${btnLien(CONFIG.liens.mediasOfficiels, 'Consulter ou déposer', 'i-up')}</div></div>
     <div class="depot glass"><span class="picto">${ic('i-cam')}</span><h3>Vidéos</h3><p class="muted">Résumés, finales, cérémonies et temps forts.</p><div>${btnLien(CONFIG.liens.videos, 'Consulter ou déposer', 'i-up')}</div></div>
@@ -1321,6 +1399,8 @@ document.addEventListener('click', e => {
   else if (a === 'deleg') ficheDeleg(t.dataset.id);
   else if (a === 'choisir-moi') { etat.moi = t.dataset.nom; store.set('moi', etat.moi); ['delegations', 'resultats', 'classement', 'depot'].forEach(rendre); fermer(); toast('Délégation enregistrée'); }
   else if (a === 'fermer') fermer();
+  else if (a === 'dep-acces') depotAcces();
+  else if (a === 'dep-sortir') { etat.depot = { ok: false, envoi: false }; store.set('depot', {}); rendre('dossier'); }
   else if (a === 'charte') charte();
   else if (a === 'mot') { const m = $('#mot').classList.toggle('open'); t.textContent = m ? 'Replier' : 'Lire la suite'; }
   else if (a === 'nuee') nuee(t);
@@ -1332,6 +1412,7 @@ document.addEventListener('click', e => {
 document.addEventListener('change', e => {
   const t = e.target, a = t.dataset?.act;
   if (a === 'fiche') { etat.faites[t.dataset.id] = t.checked; store.set('fiches', etat.faites); rendre('dossier'); if (t.checked) $('#fi-' + t.dataset.id)?.classList.add('tampon'); }
+  else if (a === 'dep-fichier') { if (t.files?.length) depotEnvoyer(t.dataset.piece, [...t.files]); t.value = ''; }
   else if (a === 'moi') { etat.moi = t.value; store.set('moi', etat.moi); ['delegations', 'resultats', 'classement', 'depot'].forEach(rendre); if (etat.moi) toast('Délégation enregistrée'); }
 });
 document.addEventListener('input', e => {
