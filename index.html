@@ -708,9 +708,6 @@ const DELEGATIONS = [
 ];
 
 const EPREUVES = [
-  { id: 'ultimate', nom: 'Ultimate', picto: 's-ultimate', jour: 'Lundi 24 mai', lieu: 'Complexe Cheile Grădiștei',
-    accroche: 'Tournoi de brassage pour lancer les Jeux.',
-    principe: `Sport collectif joué avec un disque, sans contact et auto-arbitré : on marque en rattrapant le disque dans la zone d'en-but adverse.` },
   { id: 'montee', nom: 'Montée impossible', picto: 's-montee', jour: 'Mardi 25 mai', lieu: 'Complexe Cheile Grădiștei',
     accroche: `Relais d'obstacles en côte.`,
     principe: `Chaque coureur monte à son tour la piste de ski jalonnée d'obstacles. En haut, un juge donne le départ du relayeur suivant.`,
@@ -746,11 +743,11 @@ const PROGRAMME = [
   { date: '2027-05-24', jour: 'Lundi', titre: 'Accueil', items: [
     { t: 'Accueil des délégations et transfert', type: 'orga', heure: 'Arrivée sur site avant 17 h, impératif', lieu: 'Aéroports de Bucarest → Cheile Grădiștei',
       d: `Prise en charge à l'aéroport, puis route vers le complexe : 180 km, environ 2 h 30.` },
-    { t: 'Tournoi de brassage : ultimate', type: 'sport', ep: 'ultimate', lieu: 'Complexe Cheile Grădiștei' }
+    { t: 'Ateliers de découverte', type: 'sport', lieu: 'Complexe Cheile Grădiștei', d: `Les délégations découvrent les épreuves des Jeux dans des ateliers animés par les jeunes officiels.` }
   ]},
   { date: '2027-05-25', jour: 'Mardi', titre: 'Ouverture', items: [
     { t: `Cérémonie d'ouverture`, type: 'ceremonie', lieu: 'Complexe Cheile Grădiștei' },
-    { t: 'Montée impossible', type: 'sport', ep: 'montee', lieu: 'Complexe Cheile Grădiștei', d: `Course d'obstacles en côte.` },
+    { t: 'Montée impossible', type: 'sport', ep: 'montee', lieu: 'Complexe Cheile Grădiștei', d: `Relais d'obstacles en côte.` },
     { t: 'Rugby-flag', type: 'sport', ep: 'rugby-flag', lieu: 'Complexe Cheile Grădiștei' },
     { t: 'Soirée des pays', type: 'culture', lieu: 'Complexe Cheile Grădiștei' }
   ]},
@@ -763,8 +760,7 @@ const PROGRAMME = [
     { t: 'Bike & run', type: 'sport', ep: 'bike-run', lieu: 'Complexe Cheile Grădiștei' },
     { t: 'Laser-run', type: 'sport', ep: 'laser-run', lieu: 'Complexe Cheile Grădiștei' },
     { t: 'Tournoi de volley : phase finale', type: 'sport', ep: 'volley', lieu: 'Complexe Cheile Grădiștei' },
-    { t: 'Défi danse', type: 'sport', ep: 'danse', lieu: 'Complexe Cheile Grădiștei' },
-    { t: 'Soirée de clôture', type: 'ceremonie', lieu: 'Complexe Cheile Grădiștei', d: 'La cérémonie de clôture suit la fin des épreuves.' }
+    { t: 'Soirée de clôture et battle de danse', type: 'ceremonie', ep: 'danse', lieu: 'Salle de réception du complexe', d: 'La cérémonie de clôture suit la fin des épreuves. La battle de danse a lieu sur scène.' }
   ]},
   { date: '2027-05-28', jour: 'Vendredi', titre: 'Départ', items: [
     { t: `Départ et transfert vers l'aéroport`, type: 'orga', lieu: 'Cheile Grădiștei → aéroports de Bucarest', d: `Navette retour assurée par l'organisation.` }
@@ -1041,7 +1037,7 @@ V.programme = () => {
 };
 
 V.epreuves = () => `<div class="stack">
-  <div class="card glass"><div class="row between"><p class="lead">Huit épreuves, pour des équipes mixtes de quatre filles et quatre garçons. Touchez une épreuve pour ouvrir sa fiche : principe, jour, lieu et règlement.</p></div></div>
+  <div class="card glass"><div class="row between"><p class="lead">Sept épreuves, pour des équipes mixtes de quatre filles et quatre garçons. Touchez une épreuve pour ouvrir sa fiche : principe, jour, lieu et règlement.</p></div></div>
   <div class="grid g3">${EPREUVES.map(e => `<button class="epreuve glass" type="button" data-act="epreuve" data-id="${e.id}">
     <svg class="griffe" aria-hidden="true"><use href="#i-griffe"/></svg>
     <span class="picto">${ic(e.picto)}</span><h3>${esc(e.nom)}</h3><p class="muted">${esc(e.accroche)}</p>
