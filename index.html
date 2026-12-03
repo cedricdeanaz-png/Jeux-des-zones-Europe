@@ -676,40 +676,63 @@ const ZONES = [
   { id: 'zese', nom: 'Europe du Sud-Est', sigle: 'ZESE' },
   { id: 'zeco', nom: 'Europe centrale et orientale', sigle: 'ZECO' },
   { id: 'zenos', nom: 'Europe du Nord-Ouest et Scandinave', sigle: 'ZENOS' },
-  { id: 'iberique', nom: 'Europe ibérique', sigle: '' }
+  { id: 'iberique', nom: 'Péninsule ibérique', sigle: '' }
 ];
 const PLACES_PAR_ZONE = 6;
 
 /* Délégations : ajouter une ligne par équipe retenue.
    Exemple : { id:'ankara', zone:'zese', etab:'Lycée français Charles-de-Gaulle', ville:'Ankara', pays:'Turquie', drapeau:'🇹🇷', drive:'https://drive.google.com/…' } */
 const ORGANISATEUR = { id: 'lfadn', zone: 'zese', etab: 'Lycée français Anna de Noailles', ville: 'Bucarest', pays: 'Roumanie', drapeau: '🇷🇴' };
-const DELEGATIONS = [];
+/* Établissements engagés (export Démarches simplifiées du 2 décembre 2026, dossiers déposés et en instruction).
+   equipes : 2 si l'établissement vient avec deux équipes (1 par défaut). */
+const DELEGATIONS = [
+  { id: 'lfadn', zone: 'zese', etab: 'Lycée français Anna de Noailles', ville: 'Bucarest', pays: 'Roumanie', drapeau: '🇷🇴' },
+  { id: 'nicosie', zone: 'zese', etab: 'École franco-chypriote de Nicosie', ville: 'Nicosie', pays: 'Chypre', drapeau: '🇨🇾' },
+  { id: 'manosque', zone: 'zese', etab: 'École internationale PACA', ville: 'Manosque', pays: 'France', drapeau: '🇫🇷' },
+  { id: 'ankara', zone: 'zese', etab: 'Lycée français Charles de Gaulle', ville: 'Ankara', pays: 'Turquie', drapeau: '🇹🇷' },
+  { id: 'prague', zone: 'zeco', etab: 'Lycée français de Prague', ville: 'Prague', pays: 'République tchèque', drapeau: '🇨🇿' },
+  { id: 'vienne', zone: 'zeco', etab: 'Lycée français de Vienne', ville: 'Vienne', pays: 'Autriche', drapeau: '🇦🇹' },
+  { id: 'erevan', zone: 'zeco', etab: 'Lycée français Anatole France', ville: 'Erevan', pays: 'Arménie', drapeau: '🇦🇲' },
+  { id: 'zurich', zone: 'zeco', etab: 'Lycée français international de Zurich', ville: 'Zurich (Dübendorf)', pays: 'Suisse', drapeau: '🇨🇭' },
+  { id: 'la-haye', zone: 'zenos', etab: 'Lycée Van Gogh', ville: 'La Haye', pays: 'Pays-Bas', drapeau: '🇳🇱' },
+  { id: 'oslo', zone: 'zenos', etab: `Lycée français d'Oslo`, ville: 'Oslo', pays: 'Norvège', drapeau: '🇳🇴' },
+  { id: 'luxembourg', zone: 'zenos', etab: 'Vauban, École et Lycée français de Luxembourg', ville: 'Luxembourg', pays: 'Luxembourg', drapeau: '🇱🇺' },
+  { id: 'madrid', zone: 'iberique', etab: 'Lycée français de Madrid', ville: 'Madrid', pays: 'Espagne', drapeau: '🇪🇸' },
+  { id: 'lisbonne', zone: 'iberique', etab: 'Lycée français Charles Lepierre', ville: 'Lisbonne', pays: 'Portugal', drapeau: '🇵🇹' }
+];
 
 const EPREUVES = [
   { id: 'ultimate', nom: 'Ultimate', picto: 's-ultimate', jour: 'Lundi 24 mai', lieu: 'Complexe Cheile Grădiștei',
     accroche: 'Tournoi de brassage pour lancer les Jeux.',
     principe: `Sport collectif joué avec un disque, sans contact et auto-arbitré : on marque en rattrapant le disque dans la zone d'en-but adverse.` },
   { id: 'montee', nom: 'Montée impossible', picto: 's-montee', jour: 'Mardi 25 mai', lieu: 'Complexe Cheile Grădiștei',
-    accroche: `Course d'obstacles en côte.`,
-    principe: `Une course d'obstacles tracée dans la pente : il faut grimper, franchir et tenir jusqu'en haut.` },
+    accroche: `Relais d'obstacles en côte.`,
+    principe: `Chaque coureur monte à son tour la piste de ski jalonnée d'obstacles. En haut, un juge donne le départ du relayeur suivant.`,
+    reglement: 'reglements/JZE2027_Montee-impossible_1_Reglement.pdf', feuille: 'reglements/JZE2027_Montee-impossible_5_Feuille_de_course.pdf' },
   { id: 'rugby-flag', nom: 'Rugby-flag', picto: 's-rugby', jour: 'Mardi 25 mai', lieu: 'Complexe Cheile Grădiștei',
     accroche: 'Le rugby sans contact.',
-    principe: `Rugby sans plaquage : pour arrêter le porteur de balle, on lui arrache un des rubans accrochés à sa ceinture.` },
+    principe: `Rugby sans plaquage : pour arrêter le porteur de balle, on lui arrache un des rubans accrochés à sa ceinture.`,
+    reglement: 'reglements/JZE2027_Rugby-flag_1_Reglement.pdf', feuille: 'reglements/JZE2027_Rugby-flag_5_Feuille_de_match.pdf' },
   { id: 'orientation', nom: `Course d'orientation`, picto: 's-co', jour: 'Mercredi 26 mai', lieu: 'Brașov',
-    accroche: 'Dans les rues de Brașov.',
-    principe: `Carte en main, l'équipe retrouve des balises dans la ville de Brașov en choisissant son itinéraire.` },
+    accroche: `En équipe, dans les rues de Brașov.`,
+    principe: `Toute l'équipe, groupée et accompagnée, retrouve les balises de sa carte dans le centre historique. Classement au temps.`,
+    reglement: 'reglements/JZE2027_Course-orientation_1_Reglement.pdf', feuille: 'reglements/JZE2027_Course-orientation_5_Carton_de_course.pdf' },
   { id: 'volley', nom: 'Volleyball sur gazon', picto: 's-volley', jour: 'Mercredi 26 mai (poules) · jeudi 27 mai (phase finale)', lieu: 'Complexe Cheile Grădiștei',
     accroche: 'Phase de poules puis phase finale.',
-    principe: `Un tournoi de volley joué sur herbe : poules le mercredi, phase finale le jeudi.` },
+    principe: `Un tournoi de volley joué sur herbe : poules le mercredi, phase finale le jeudi.`,
+    reglement: 'reglements/JZE2027_Volleyball_1_Reglement.pdf', feuille: 'reglements/JZE2027_Volleyball_5_Feuille_de_match.pdf' },
   { id: 'bike-run', nom: 'Bike & run', picto: 's-bike', jour: 'Jeudi 27 mai', lieu: 'Complexe Cheile Grădiștei',
-    accroche: 'Un vélo pour deux, on se relaie.',
-    principe: `En binôme avec un seul vélo : l'un court, l'autre pédale, et on échange aussi souvent qu'on veut.` },
+    accroche: `Un vélo pour deux, en relais.`,
+    principe: `Trois binômes mixtes se relaient. Dans chaque binôme, l'un court, l'autre pédale, et on échange le vélo sans jamais s'éloigner de plus de 10 m.`,
+    reglement: 'reglements/JZE2027_Bike-and-run_1_Reglement.pdf', feuille: 'reglements/JZE2027_Bike-and-run_5_Feuille_de_course.pdf' },
   { id: 'laser-run', nom: 'Laser-run', picto: 's-laser', jour: 'Jeudi 27 mai', lieu: 'Complexe Cheile Grădiștei',
-    accroche: 'Courir, viser, repartir.',
-    principe: `Un enchaînement de course à pied et de tir au pistolet laser : il faut rester précis malgré l'effort.` },
-  { id: 'danse', nom: 'Défi danse', picto: 's-danse', jour: 'Jeudi 27 mai', lieu: 'Complexe Cheile Grădiștei',
-    accroche: 'Le défi artistique des Jeux.',
-    principe: `Le défi artistique des Jeux. Son déroulement sera présenté ici avec le règlement.` }
+    accroche: `Courir, viser, repartir, en relais.`,
+    principe: `Six relayeurs se succèdent : course à pied et tir au pistolet laser. Il faut rester précis malgré l'effort.`,
+    reglement: 'reglements/JZE2027_Laser-run_1_Reglement.pdf', feuille: 'reglements/JZE2027_Laser-run_5_Feuille_de_course.pdf' },
+  { id: 'danse', nom: 'Battle de danse', picto: 's-danse', jour: 'Jeudi 27 mai (soirée de clôture)', lieu: 'Salle de réception, sur scène',
+    accroche: 'La battle de la soirée de clôture.',
+    principe: `Une battle de danse sur la scène de la salle de réception, lors de la soirée de clôture. Son format est fixé par les jeunes organisateurs : le règlement est encore provisoire.`,
+    reglement: 'reglements/JZE2027_Defi-danse_1_Reglement.pdf', feuille: 'reglements/JZE2027_Defi-danse_5_Fiche_de_jugement.pdf' }
 ];
 
 /* Programme prévisionnel (dossier de présentation). type : sport | culture | ceremonie | orga */
@@ -901,12 +924,12 @@ const etat = {
   moi: store.get('moi', ''), faites: store.get('fiches', {}), vues: store.get('annonces', 0),
   nEleves: 8, nAdultes: 2
 };
-const equipes = () => [ORGANISATEUR, ...DELEGATIONS].map(d => `${d.etab}, ${d.ville}`).concat(estDemo() ? DEMO_EQUIPES : []);
+const equipes = () => DELEGATIONS.flatMap(d => (d.equipes > 1 ? Array.from({ length: d.equipes }, (_, i) => `${d.etab}, ${d.ville} (équipe ${i + 1})`) : [`${d.etab}, ${d.ville}`])).concat(estDemo() ? DEMO_EQUIPES : []);
 
 /* ---------- Menu ---------- */
 const NAV = [
   { t: 'Les Jeux', items: [['accueil', 'Accueil', 'i-home'], ['infos', 'Infos pratiques', 'i-info'], ['galerie', 'Le site en images', 'i-img']] },
-  { t: 'La compétition', items: [['programme', 'Programme', 'i-cal'], ['epreuves', 'Épreuves', 'i-flag'], ['delegations', 'Délégations', 'i-users'], ['resultats', 'Résultats', 'i-trophy'], ['classement', 'Classement général', 'i-chart']] },
+  { t: 'La compétition', items: [['programme', 'Programme', 'i-cal'], ['epreuves', 'Épreuves', 'i-flag'], ['reglements', 'Règlements', 'i-file'], ['delegations', 'Délégations', 'i-users'], ['resultats', 'Résultats', 'i-trophy'], ['classement', 'Classement général', 'i-chart']] },
   { t: 'La vie des Jeux', items: [['annonces', 'Annonces', 'i-mega'], ['jeunes', 'Jeunes reporters et officiels', 'i-cam']] },
   { t: 'Organisation', items: [['dossier', 'Dossier administratif', 'i-file'], ['depot', 'Espace de dépôt', 'i-up'], ['securite', 'Sécurité et santé', 'i-shield'], ['contacts', 'Contacts', 'i-mail']] }
 ];
@@ -1020,25 +1043,30 @@ V.epreuves = () => `<div class="stack">
     <span class="voir">Ouvrir la fiche ${ic('i-right')}</span></button>`).join('')}</div>
   </div>`;
 
+V.reglements = () => `<div class="stack">
+  <div class="card glass"><p class="lead">Les règlements et les feuilles de match ou de course de toutes les épreuves, en version claire, à consulter ou à imprimer. Une fois ouverts, ils restent disponibles hors ligne.</p></div>
+  <div class="grid g2">${EPREUVES.filter(e => e.reglement).map(e => `<div class="card glass"><div class="row" style="gap:12px;align-items:center"><span class="picto">${ic(e.picto)}</span><h3>${esc(e.nom)}</h3></div>
+    <div class="row" style="margin-top:10px">${btnLien(e.reglement, 'Règlement', 'i-file')}${btnLien(e.feuille, 'Feuille à imprimer', 'i-file')}</div></div>`).join('')}</div>
+  </div>`;
+
 function ficheEpreuve(id) {
   const e = EPREUVES.find(x => x.id === id); if (!e) return;
   const res = parEpreuve(id).slice(0, 3);
-  const lignes = [['Format', 'Publié avec le règlement'], ['Durée', 'À venir'], ['Classement et points', 'À venir'], ['Pénalités', 'À venir'], ['Disqualification', 'À venir'], [`Responsable de l'épreuve`, 'À désigner'], ['Jeunes officiels', 'À venir']];
   ouvrir(`<h2 id="modal-titre">${esc(e.nom)}</h2>
     <div class="row" style="margin:10px 0"><span class="pill sport">${ic('i-cal')}${esc(e.jour)}</span><span class="pill">${ic('i-pin')}${esc(e.lieu)}</span></div>
     <p class="eyebrow">Le principe</p><p>${esc(e.principe)}</p>
     <hr class="aile">
-    <p class="eyebrow" style="margin-bottom:8px">Le règlement des Jeux</p>
-    <div class="tablewrap"><table><tbody>${lignes.map(([k, v]) => `<tr><th scope="row">${k}</th><td class="muted">${v}</td></tr>`).join('')}</tbody></table></div>
-    <p class="small muted" style="margin-top:8px">Chaque règlement suivra ce même tableau, pour que les pénalités et les motifs de disqualification se lisent partout de la même façon.</p>
+    <p class="eyebrow" style="margin-bottom:8px">Le règlement et la feuille</p>
+    ${e.reglement ? `<div class="row">${btnLien(e.reglement, 'Règlement', 'i-file')}${btnLien(e.feuille, 'Feuille à imprimer', 'i-file')}</div>
+    <p class="small muted" style="margin-top:8px">Documents en version claire, à consulter ou à imprimer. Ils restent disponibles hors ligne une fois ouverts.</p>` : `<p class="muted">Règlement à venir.</p>`}
     ${res.length ? `<hr class="aile"><p class="eyebrow" style="margin-bottom:8px">Podium${estDemo() ? ' (exemple fictif)' : ''}</p><ul>${res.map((r, i) => `<li class="row" style="margin:6px 0"><span class="rang r${i + 1}">${i + 1}</span><b>${esc(r.delegation)}</b><span class="muted">${esc(r.perf)}</span></li>`).join('')}</ul>` : ''}
     <div class="row" style="margin-top:14px"><button class="btn-croc" type="button" data-act="voir-res" data-id="${e.id}">${ic('i-trophy')}Tous les résultats</button></div>`);
 }
 
 V.delegations = () => {
-  const carte = d => `<button class="deleg glass" type="button" data-act="deleg" data-id="${d.id}">${etat.moi === `${d.etab}, ${d.ville}` ? ic('i-star', 'fill etoile') : ''}<span class="drap">${d.drapeau || ''}</span><h3>${esc(d.etab)}</h3><span class="muted">${esc(d.ville)}, ${esc(d.pays)}</span>${d.id === ORGANISATEUR.id ? `<span class="pill ceremonie">Établissement organisateur</span>` : ''}</button>`;
+  const carte = d => `<button class="deleg glass" type="button" data-act="deleg" data-id="${d.id}">${etat.moi && etat.moi.startsWith(`${d.etab}, ${d.ville}`) ? ic('i-star', 'fill etoile') : ''}<span class="drap">${d.drapeau || ''}</span><h3>${esc(d.etab)}</h3><span class="muted">${esc(d.ville)}, ${esc(d.pays)}</span>${d.equipes > 1 ? `<span class="pill">${d.equipes} équipes</span>` : ''}</button>`;
   return `<div class="stack">
-  <div class="card glass"><p class="lead">Quatre zones d'Europe, six places par zone. La liste des équipes retenues s'affichera ici, zone par zone.</p>
+  <div class="card glass"><p class="lead">Les établissements engagés à ce jour, zone par zone. La liste se complète au fil des confirmations.</p>
     <div class="row" style="margin-top:12px"><label for="moi" style="font-weight:800">Ma délégation</label>
       <select id="moi" data-act="moi"><option value="">Choisir…</option>${equipes().map(e => `<option ${e === etat.moi ? 'selected' : ''}>${esc(e)}</option>`).join('')}</select>
       <span class="small muted">Elle sera mise en avant dans les classements, sur cet appareil.</span></div>
@@ -1047,19 +1075,18 @@ V.delegations = () => {
     <div class="card glass"><h2>${ic('i-users')}Une équipe</h2><ul class="list"><li><b>8 élèves</b> de seconde ou de fin de cycle 4 (3<sup>e</sup>) : 4 filles et 4 garçons.</li><li><b>2 accompagnateurs</b> de l'établissement, dont au moins un enseignant d'EPS.</li><li>Établissement affilié à l'UNSS et adhérent à la ligue de sa zone, élèves licenciés.</li></ul></div>
     <div class="card glass"><h2>${ic('i-star')}La sélection</h2><ul class="list"><li>Affiliation à l'UNSS et adhésion à la ligue sportive scolaire AEFE-UNSS de la zone.</li><li>Portage ou organisation d'événements de sport scolaire sur les deux dernières années.</li><li>Participation aux événements du calendrier des ligues sur les deux dernières années.</li><li>Nombre de licenciés UNSS, rapporté au nombre d'encadrants, et de jeunes officiels certifiés.</li></ul></div>
   </div>
-  ${carte(ORGANISATEUR).replace('class="deleg glass"', 'class="deleg hote glass"')}
-  ${ZONES.map(z => { const ds = DELEGATIONS.filter(d => d.zone === z.id); const libres = Math.max(0, PLACES_PAR_ZONE - ds.length);
+  ${ZONES.map(z => { const ds = DELEGATIONS.filter(d => d.zone === z.id).sort((x, y) => x.ville.localeCompare(y.ville, 'fr')); const libres = Math.max(0, PLACES_PAR_ZONE - ds.length);
     return `<div class="stack" style="gap:10px"><div class="zonehead"><h3>${esc(z.nom)}</h3>${z.sigle ? `<span class="pill">${z.sigle}</span>` : ''}${libres ? `<span class="pill attente">${libres} place${libres > 1 ? 's' : ''} à annoncer</span>` : ''}</div>
     <div class="grid g6">${ds.map(carte).join('')}${Array.from({ length: libres }, (_, i) => `<div class="deleg vide glass"><span class="pendue cs${1 + (i % 3)}" data-act="envol" style="--dl:-${(i * 1.3).toFixed(1)}s;--d2:${6 + (i % 4)}s"></span><span class="small" style="font-weight:800">Bientôt dévoilée</span></div>`).join('')}</div></div>`; }).join('')}
   </div>`;
 };
 
 function ficheDeleg(id) {
-  const d = [ORGANISATEUR, ...DELEGATIONS].find(x => x.id === id); if (!d) return;
+  const d = DELEGATIONS.find(x => x.id === id); if (!d) return;
   const nom = `${d.etab}, ${d.ville}`, z = ZONES.find(x => x.id === d.zone);
   ouvrir(`<h2 id="modal-titre">${d.drapeau || ''} ${esc(d.etab)}</h2>
     <div class="row" style="margin:10px 0"><span class="pill">${ic('i-pin')}${esc(d.ville)}, ${esc(d.pays)}</span><span class="pill">Zone ${esc(z.nom)}</span></div>
-    <dl class="kv"><dt>${ic('i-users')}Équipe</dt><dd>8 élèves (4 filles, 4 garçons) et 2 accompagnateurs</dd>
+    <dl class="kv"><dt>${ic('i-users')}Équipe</dt><dd>${d.equipes > 1 ? `${d.equipes} équipes de 8 élèves (4 filles, 4 garçons)` : '8 élèves (4 filles, 4 garçons)'} et 2 accompagnateurs</dd>
     <dt>${ic('i-up')}Espace de dépôt</dt><dd>${d.drive ? `<a href="${esc(d.drive)}" target="_blank" rel="noopener">Ouvrir le Drive de la délégation</a>` : `Le lien du Drive est transmis à l'établissement par l'organisation.`}</dd></dl>
     <div class="row" style="margin-top:16px"><button class="btn-croc" type="button" data-act="choisir-moi" data-nom="${esc(nom)}">${ic('i-star')}C'est ma délégation</button></div>`);
 }
@@ -1132,7 +1159,7 @@ V.depot = () => {
   <div class="grid g2w">
     <div class="depot glass"><span class="picto">${ic('i-file')}</span><h3>Le dossier de ma délégation</h3><p class="muted">Fiches signées, attestations d'assurance, capture Ariane. Le lien de votre espace vous est transmis par l'organisation.</p>
       <div class="row"><span class="pill ${ouvert ? 'ok' : 'alerte'}">${ouvert ? `Dépôt ouvert jusqu'au 15 avril 2027 · ${delai('2027-04-15')}` : 'Dépôt clos depuis le 15 avril 2027'}</span></div>
-      <div class="row">${(() => { const d = [ORGANISATEUR, ...DELEGATIONS].find(x => `${x.etab}, ${x.ville}` === etat.moi); return d?.drive ? btnLien(d.drive, 'Ouvrir mon Drive', 'i-up') : `<a class="btn-croc sombre" href="#delegations">Choisir ma délégation</a>`; })()}<a class="btn-croc sombre" href="#dossier">Voir les fiches</a></div></div>
+      <div class="row">${(() => { const d = DELEGATIONS.find(x => etat.moi && etat.moi.startsWith(`${x.etab}, ${x.ville}`)); return d?.drive ? btnLien(d.drive, 'Ouvrir mon Drive', 'i-up') : `<a class="btn-croc sombre" href="#delegations">Choisir ma délégation</a>`; })()}<a class="btn-croc sombre" href="#dossier">Voir les fiches</a></div></div>
     <div class="depot glass"><span class="picto">${ic('i-img')}</span><h3>Album photos</h3><p class="muted">Vos photos des compétitions, des cérémonies et des moments partagés. Le dépôt demande un compte connecté et un accès accordé par l'organisation.</p><div>${btnLien(CONFIG.liens.albumPhotos, 'Consulter ou déposer', 'i-up')}</div></div>
     <div class="depot glass"><span class="picto">${ic('i-star')}</span><h3>Médias officiels</h3><p class="muted">Photos en haute résolution, visuels, logos et affiches pour votre communication.</p><div>${btnLien(CONFIG.liens.mediasOfficiels, 'Consulter ou déposer', 'i-up')}</div></div>
     <div class="depot glass"><span class="picto">${ic('i-cam')}</span><h3>Vidéos</h3><p class="muted">Résumés, finales, cérémonies et temps forts.</p><div>${btnLien(CONFIG.liens.videos, 'Consulter ou déposer', 'i-up')}</div></div>
