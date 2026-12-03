@@ -763,12 +763,16 @@ const PROGRAMME = [
     { t: 'Soirée de clôture et battle de danse', type: 'ceremonie', ep: 'danse', lieu: 'Salle de réception du complexe', d: 'La cérémonie de clôture suit la fin des épreuves. La battle de danse a lieu sur scène.' }
   ]},
   { date: '2027-05-28', jour: 'Vendredi', titre: 'Départ', items: [
-    { t: `Départ et transfert vers l'aéroport`, type: 'orga', lieu: 'Cheile Grădiștei → aéroports de Bucarest', d: `Navette retour assurée par l'organisation.` }
+    { t: `Départ et transfert vers l'aéroport`, type: 'orga', heure: 'Vols à partir de la fin de matinée', lieu: 'Cheile Grădiștei → aéroports de Bucarest', d: `Navette retour assurée par l'organisation. Comptez environ 2 h 30 de route jusqu'à l'aéroport Henri-Coandă (Otopeni) : réservez un vol en toute fin de matinée au plus tôt, idéalement à partir du début d'après-midi. Si aucun vol ne convient, préférez un retour le samedi, avec une nuit à Bucarest à la charge de l'équipe : c'est aussi l'occasion de visiter la ville.` }
   ]}
 ];
 
 /* Annonces : la plus récente en premier. date facultative au format AAAA-MM-JJ. */
 const ANNONCES = [
+  { titre: 'Fiche d\'engagement et fiche 1 : date reportée au 16 décembre', tag: 'Nouveau',
+    texte: `La fiche d'engagement de l'établissement et la fiche 1 (finance) sont à retourner pour le 16 décembre 2026.`, vers: 'dossier' },
+  { titre: 'Retour le vendredi 28 mai : pas de vol trop tôt', tag: 'Conseil',
+    texte: `Comptez environ 2 h 30 de route jusqu'à l'aéroport Henri-Coandă (Otopeni) : réservez un vol en toute fin de matinée au plus tôt, idéalement à partir du début d'après-midi. Si aucun vol ne convient, préférez un retour le samedi, avec une nuit à Bucarest à la charge de l'équipe : c'est aussi l'occasion de visiter la ville.`, vers: 'infos' },
   { titre: 'Dossier administratif : dépôt pour le 15 avril 2027', tag: 'Rappel',
     texte: `Les fiches 2, 3, 4, 5 et 6 sont à compléter et à déposer sur le Drive de votre établissement pour le 15 avril 2027.`, vers: 'dossier' },
   { titre: 'Arrivée le lundi 24 mai avant 17 h', tag: 'Rappel',
@@ -783,9 +787,9 @@ const ANNONCES = [
 const RESULTATS = [];
 
 const FICHES = [
-  { id: 'eng', nom: `Fiche d'engagement de l'établissement`, qui: `Le chef d'établissement`, quand: '2026-10-30',
+  { id: 'eng', nom: `Fiche d'engagement de l'établissement`, qui: `Le chef d'établissement`, quand: '2026-12-16',
     d: `À retourner à ${CONFIG.mailLigue}, avec le premier virement qui bloque l'inscription.` },
-  { id: 'f1', nom: 'Fiche 1 : Finance', qui: `L'établissement`, quand: '2026-10-30',
+  { id: 'f1', nom: 'Fiche 1 : Finance', qui: `L'établissement`, quand: '2026-12-16',
     d: `Règlement par virement bancaire uniquement : 350 € par membre de la délégation.` },
   { id: 'f2', nom: 'Fiche 2 : Autorisation parentale', qui: 'Chaque élève', quand: '2027-04-15',
     d: `À compléter et à signer par un responsable légal de chaque participant.` },
@@ -802,11 +806,11 @@ const FICHES = [
 ];
 
 const ECHEANCES = [
-  { date: '2026-10-30', t: `Fiche d'engagement, fiche 1 et premier virement`, d: 'Délai de rigueur.' },
+  { date: '2026-12-16', t: `Fiche d'engagement, fiche 1 et premier virement`, d: 'Date reportée au 16 décembre 2026.' },
   { date: '2026-11-13', t: 'Publication de la liste des participants', d: 'Semaine du 9 au 13 novembre 2026.' },
   { date: '2027-04-15', t: 'Dépôt des fiches 2 à 6', d: 'Sur le Drive de votre établissement.' },
   { date: '2027-05-24', t: 'Accueil des délégations', d: 'Arrivée sur site avant 17 h.' },
-  { date: '2027-05-28', t: 'Départ', d: `Navette retour vers l'aéroport.` }
+  { date: '2027-05-28', t: 'Départ', d: `Navette retour vers l'aéroport. Vols en fin de matinée au plus tôt, idéalement l'après-midi.` }
 ];
 
 const CHARTE = [
@@ -1177,8 +1181,8 @@ V.securite = () => `<div class="stack"><div class="grid g2">
 V.infos = () => `<div class="stack"><div class="grid g2">
   <div class="card glass"><h2>${ic('i-pin')}Le lieu</h2><dl class="kv"><dt>Site</dt><dd>Complexe Cheile Grădiștei Fundata</dd><dt>Adresse</dt><dd>Comuna Fundata, nr. 124, Județul Brașov, România</dd><dt>Téléphone</dt><dd>+40 724 372 257</dd><dt>Distance</dt><dd>180 km de l'aéroport, environ 2 h 30 de route</dd></dl>
     <div class="row" style="margin-top:14px"><a class="btn-croc" href="${CONFIG.liens.carte}" target="_blank" rel="noopener">${ic('i-pin')}Voir sur la carte</a><a class="btn-croc sombre" href="${CONFIG.liens.site}" target="_blank" rel="noopener">${ic('i-link')}Site du complexe</a></div></div>
-  <div class="card glass"><h2>${ic('i-plane')}Arriver et repartir</h2><dl class="kv"><dt>Aéroports</dt><dd>Bucarest Henri-Coandă (OTP) ou Bucarest Băneasa (BBU)</dd><dt>Accueil</dt><dd>Lundi 24 mai, arrivée sur site <b>avant 17 h</b>, impératif</dd><dt>Fin des épreuves</dt><dd>Jeudi 27 mai, puis cérémonie de clôture</dd><dt>Départ</dt><dd>Vendredi 28 mai</dd></dl></div>
-  <div class="card glass"><h2>${ic('i-bus')}Navettes</h2><ul class="list"><li>Prise en charge à l'aéroport et transfert vers l'hébergement.</li><li>Navette retour le vendredi, assurée par l'organisation.</li><li>Déplacements des épreuves et des visites du mercredi pris en charge.</li><li>Tout autre déplacement ou nuitée reste à la charge des équipes.</li></ul></div>
+  <div class="card glass"><h2>${ic('i-plane')}Arriver et repartir</h2><dl class="kv"><dt>Aéroports</dt><dd>Bucarest Henri-Coandă (OTP) ou Bucarest Băneasa (BBU)</dd><dt>Accueil</dt><dd>Lundi 24 mai, arrivée sur site <b>avant 17 h</b>, impératif</dd><dt>Fin des épreuves</dt><dd>Jeudi 27 mai, puis cérémonie de clôture</dd><dt>Départ</dt><dd>Vendredi 28 mai. Comptez environ 2 h 30 de route jusqu'à l'aéroport Henri-Coandă (Otopeni) : réservez un vol en toute fin de matinée au plus tôt, idéalement à partir du début d'après-midi. Si aucun vol ne convient, préférez un retour le samedi, avec une nuit à Bucarest à la charge de l'équipe : c'est aussi l'occasion de visiter la ville.</dd></dl></div>
+  <div class="card glass"><h2>${ic('i-bus')}Navettes</h2><ul class="list"><li>Prise en charge à l'aéroport et transfert vers l'hébergement.</li><li>Navette retour le vendredi vers l'aéroport, assurée par l'organisation : environ 2 h 30 de route. Vols à prévoir en toute fin de matinée au plus tôt, idéalement l'après-midi.</li><li>Déplacements des épreuves et des visites du mercredi pris en charge.</li><li>Tout autre déplacement ou nuitée reste à la charge des équipes.</li></ul></div>
   <div class="card glass"><h2>${ic('i-euro')}Le forfait</h2><p><b class="d" style="font-family:var(--font-d);font-size:2.4rem">350 €</b> par participant</p><p class="muted">Hébergement, restauration, transferts, matériel et installations. Soit 3 500 € pour une équipe de 10 personnes.</p><p class="small muted" style="margin-top:8px">Une assurance annulation est vivement conseillée. Aucun remboursement du voyage ne sera réalisé.</p><a class="btn-croc sombre" href="#dossier" style="margin-top:12px">Calculer mon forfait</a></div>
   </div></div>`;
 
