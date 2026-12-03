@@ -745,9 +745,9 @@ const EPREUVES = [
     principe: `Six relayeurs se succèdent : course à pied et tir au pistolet laser. Il faut rester précis malgré l'effort.`,
     reglement: 'https://cedricdeanaz-png.github.io/Jeux-des-zones-Europe/reglements/JZE2027_Laser-run_1_Reglement.pdf',
     docs: [{ nom: 'Feuille de course', url: 'https://cedricdeanaz-png.github.io/Jeux-des-zones-Europe/reglements/JZE2027_Laser-run_5_Feuille_de_course.pdf' }] },
-  { id: 'danse', nom: 'Battle de danse', picto: 's-danse', jour: 'Jeudi 27 mai (soirée de clôture)', lieu: 'Salle de réception, sur scène',
-    accroche: 'La battle de la soirée de clôture.',
-    principe: `Une battle de danse sur la scène de la salle de réception, lors de la soirée de clôture. Son format est fixé par les jeunes organisateurs : le règlement est encore provisoire.`,
+  { id: 'danse', nom: 'Battle de danse', picto: 's-danse', jour: 'Mercredi 26 mai, 20 h 30', lieu: 'Complexe Cheile Grădiștei',
+    accroche: 'La battle du mercredi soir.',
+    principe: `Une battle de danse entre délégations, le mercredi soir après le dîner. Son format est fixé par les jeunes organisateurs : le règlement est encore provisoire.`,
     reglement: 'https://cedricdeanaz-png.github.io/Jeux-des-zones-Europe/reglements/JZE2027_Defi-danse_1_Reglement.pdf',
     docs: [{ nom: 'Fiche de jugement', url: 'https://cedricdeanaz-png.github.io/Jeux-des-zones-Europe/reglements/JZE2027_Defi-danse_5_Fiche_de_jugement.pdf' }] }
 ];
@@ -757,27 +757,29 @@ const PROGRAMME = [
   { date: '2027-05-24', jour: 'Lundi', titre: 'Accueil', items: [
     { t: 'Accueil des délégations et transfert', type: 'orga', heure: 'Arrivée sur site avant 17 h, impératif', lieu: 'Aéroports de Bucarest → Cheile Grădiștei',
       d: `Prise en charge à l'aéroport, puis route vers le complexe : 180 km, environ 2 h 30.` },
-    { t: 'Ateliers de découverte', type: 'sport', lieu: 'Complexe Cheile Grădiștei', d: `Les délégations découvrent les épreuves des Jeux dans des ateliers animés par les jeunes officiels.` }
+    { t: 'Ateliers de découverte', type: 'sport', h: `L'après-midi`, lieu: 'Complexe Cheile Grădiștei', d: `Laser, volley, VTT : les délégations découvrent les épreuves des Jeux dans des ateliers animés par les jeunes officiels.` },
+    { t: 'Réunion des responsables : règlements et échanges', type: 'orga', h: '20 h', lieu: 'Salle de conférence', d: 'Après le dîner de 19 h.' }
   ]},
   { date: '2027-05-25', jour: 'Mardi', titre: 'Ouverture', items: [
-    { t: `Cérémonie d'ouverture`, type: 'ceremonie', lieu: 'Complexe Cheile Grădiștei' },
-    { t: 'Montée impossible', type: 'sport', ep: 'montee', lieu: 'Complexe Cheile Grădiștei', d: `Relais d'obstacles en côte.` },
+    { t: `Cérémonie d'ouverture`, type: 'ceremonie', h: '9 h 30', lieu: 'Tribune de la piste de biathlon', d: 'Défilé des délégations en tenue de sport, mot d\'accueil et lecture de la charte.' },
+    { t: 'Montée impossible', type: 'sport', ep: 'montee', h: '11 h', lieu: 'Piste de ski', d: `Relais d'obstacles en côte.` },
     { t: 'Rugby-flag', type: 'sport', ep: 'rugby-flag', lieu: 'Complexe Cheile Grădiștei' },
-    { t: 'Soirée des pays', type: 'culture', lieu: 'Complexe Cheile Grădiștei' }
+    { t: 'Soirée des pays', type: 'culture', h: '19 h', lieu: 'Restaurant du complexe', d: 'Avec le dîner.' }
   ]},
   { date: '2027-05-26', jour: 'Mercredi', titre: 'Bran et Brașov', items: [
-    { t: 'Visite du château de Bran', type: 'culture', lieu: 'Bran', d: `Déplacement pris en charge par l'organisation.` },
+    { t: 'Visite du château de Bran', type: 'culture', h: 'Départ à 9 h 30', lieu: 'Bran', d: `Déplacement pris en charge par l'organisation. Panier-repas pour le déjeuner, retour au complexe vers 18 h.` },
     { t: `Course d'orientation dans Brașov`, type: 'sport', ep: 'orientation', lieu: 'Brașov' },
-    { t: 'Volleyball sur gazon : phase de poules', type: 'sport', ep: 'volley', lieu: 'Complexe Cheile Grădiștei' }
+    { t: 'Volleyball sur gazon : phase de poules', type: 'sport', ep: 'volley', lieu: 'Complexe Cheile Grădiștei' },
+    { t: 'Battle de danse', type: 'sport', ep: 'danse', h: '20 h 30', lieu: 'Complexe Cheile Grădiștei', d: 'Après le dîner de 19 h.' }
   ]},
   { date: '2027-05-27', jour: 'Jeudi', titre: 'Finales', items: [
-    { t: 'Bike & run', type: 'sport', ep: 'bike-run', lieu: 'Complexe Cheile Grădiștei' },
-    { t: 'Laser-run', type: 'sport', ep: 'laser-run', lieu: 'Complexe Cheile Grădiștei' },
+    { t: 'Bike & run', type: 'sport', ep: 'bike-run', h: '9 h', lieu: 'Piste VTT XCO du complexe', d: 'Boucle de 3,5 km.' },
+    { t: 'Laser-run', type: 'sport', ep: 'laser-run', h: '15 h', lieu: 'Piste de biathlon' },
     { t: 'Tournoi de volley : phase finale', type: 'sport', ep: 'volley', lieu: 'Complexe Cheile Grădiștei' },
-    { t: 'Soirée de clôture et battle de danse', type: 'ceremonie', ep: 'danse', lieu: 'Salle de réception du complexe', d: 'La cérémonie de clôture suit la fin des épreuves. La battle de danse a lieu sur scène.' }
+    { t: 'Soirée de clôture', type: 'ceremonie', h: '19 h', lieu: 'Salle des évènements', d: 'Dîner et cérémonie de clôture, préparée à partir de 17 h.' }
   ]},
   { date: '2027-05-28', jour: 'Vendredi', titre: 'Départ', items: [
-    { t: `Départ et transfert vers l'aéroport`, type: 'orga', heure: 'Vols à partir de la fin de matinée', lieu: 'Cheile Grădiștei → aéroports de Bucarest', d: `Navette retour assurée par l'organisation. Comptez environ 2 h 30 de route jusqu'à l'aéroport Henri-Coandă (Otopeni) : réservez un vol en toute fin de matinée au plus tôt, idéalement à partir du début d'après-midi. Si aucun vol ne convient, préférez un retour le samedi, avec une nuit à Bucarest à la charge de l'équipe : c'est aussi l'occasion de visiter la ville.` }
+    { t: `Départ et transfert vers l'aéroport`, type: 'orga', heure: 'Départ du complexe à 9 h', lieu: 'Cheile Grădiștei → aéroports de Bucarest', d: `Navette retour assurée par l'organisation. Le car quitte le complexe à 9 h et arrive à l'aéroport Henri-Coandă (Otopeni) vers 11 h 30, après environ 2 h 30 de route : réservez un vol à partir du début d'après-midi. Si aucun vol ne convient, préférez un retour le samedi, avec une nuit à Bucarest à la charge de l'équipe : c'est aussi l'occasion de visiter la ville.` }
   ]}
 ];
 
@@ -786,7 +788,7 @@ const ANNONCES = [
   { titre: 'Fiche d\'engagement et fiche 1 : date reportée au 16 décembre', tag: 'Nouveau',
     texte: `La fiche d'engagement de l'établissement et la fiche 1 (finance) sont à retourner pour le 16 décembre 2026.`, vers: 'dossier' },
   { titre: 'Retour le vendredi 28 mai : pas de vol trop tôt', tag: 'Conseil',
-    texte: `Comptez environ 2 h 30 de route jusqu'à l'aéroport Henri-Coandă (Otopeni) : réservez un vol en toute fin de matinée au plus tôt, idéalement à partir du début d'après-midi. Si aucun vol ne convient, préférez un retour le samedi, avec une nuit à Bucarest à la charge de l'équipe : c'est aussi l'occasion de visiter la ville.`, vers: 'infos' },
+    texte: `Le car quitte le complexe à 9 h et arrive à l'aéroport Henri-Coandă (Otopeni) vers 11 h 30, après environ 2 h 30 de route : réservez un vol à partir du début d'après-midi. Si aucun vol ne convient, préférez un retour le samedi, avec une nuit à Bucarest à la charge de l'équipe : c'est aussi l'occasion de visiter la ville.`, vers: 'infos' },
   { titre: 'Dossier administratif : dépôt pour le 15 avril 2027', tag: 'Rappel',
     texte: `Les fiches 2, 3, 4, 5 et 6 sont à compléter et à déposer dans l'application, rubrique « Dossier administratif », pour le 15 avril 2027.`, vers: 'dossier' },
   { titre: 'Arrivée le lundi 24 mai avant 17 h', tag: 'Rappel',
@@ -841,7 +843,7 @@ const ECHEANCES = [
   { date: '2026-11-13', t: 'Publication de la liste des participants', d: 'Semaine du 9 au 13 novembre 2026.' },
   { date: '2027-04-15', t: 'Dépôt des fiches 2 à 6', d: `Dans l'application, rubrique « Dossier administratif ».` },
   { date: '2027-05-24', t: 'Accueil des délégations', d: 'Arrivée sur site avant 17 h.' },
-  { date: '2027-05-28', t: 'Départ', d: `Navette retour vers l'aéroport. Vols en fin de matinée au plus tôt, idéalement l'après-midi.` }
+  { date: '2027-05-28', t: 'Départ', d: `Navette retour vers l'aéroport. Départ du complexe à 9 h, vols à partir du début d'après-midi.` }
 ];
 
 const CHARTE = [
@@ -1064,7 +1066,7 @@ V.programme = () => {
     <div class="chips" role="group" aria-label="Filtrer">${Object.entries(TYPES).map(([k, v]) => `<button class="chip" type="button" aria-pressed="${etat.filtre === k}" data-act="filtre" data-f="${k}">${v}</button>`).join('')}</div>
   </div>
   <div class="timeline">${items.length ? items.map((i, n) => `<article class="etape glass">
-      <div class="row"><span class="pill ${i.type}">${TYPES[i.type]}</span>${i.heure ? `<span class="pill alerte">${ic('i-clock')}${esc(i.heure)}</span>` : `<span class="pill attente">${ic('i-clock')}Horaire à confirmer</span>`}</div>
+      <div class="row"><span class="pill ${i.type}">${TYPES[i.type]}</span>${i.heure ? `<span class="pill alerte">${ic('i-clock')}${esc(i.heure)}</span>` : i.h ? `<span class="pill">${ic('i-clock')}${esc(i.h)}</span>` : `<span class="pill attente">${ic('i-clock')}Horaire à confirmer</span>`}</div>
       <h3>${esc(i.t)}</h3>${i.d ? `<p class="muted">${esc(i.d)}</p>` : ''}
       <div class="meta"><span>${ic('i-pin')}${esc(i.lieu)}</span></div>
       ${i.ep ? `<button class="lien" type="button" data-act="epreuve" data-id="${i.ep}">Fiche de l'épreuve</button>` : ''}
@@ -1189,7 +1191,7 @@ function blocDepot() {
       <button class="btn-croc" type="button" data-act="dep-acces" ${d.envoi ? 'disabled' : ''}>${ic('i-up')}Accéder</button></div>`;
   } else tete = `<div class="row between"><p><b>${esc(d.etab)}</b> · ${eq} équipe${eq > 1 ? 's' : ''}</p><button class="copy" type="button" data-act="dep-sortir">Changer de délégation</button></div>
       <p class="small muted" style="margin-top:6px">PDF, JPG ou PNG, 10 Mo au plus par fichier. Les fichiers sont renommés automatiquement au format Lycée_Ville_Pays. Vous pouvez en déposer plusieurs à la fois.</p>`;
-  return `<div class="card glass" id="depot-bloc"><h2>${ic('i-up')}Déposer les pièces de ma délégation</h2>${tete}<div class="pieces">${lignes}</div></div>`;
+  return `<div class="card glass" id="depot-bloc"><h2>${ic('i-up')}Déposer les pièces de ma délégation</h2><div class="row" style="margin-bottom:10px">${btnLien('https://cedricdeanaz-png.github.io/Jeux-des-zones-Europe/documents/JZE2027_Dossier_administratif.pdf', 'Télécharger le dossier administratif', 'i-file')}</div>${tete}<div class="pieces">${lignes}</div></div>`;
 }
 async function depotAppel(q) {
   const r = await fetch(CONFIG.depotURL, { method: 'POST', body: JSON.stringify(q) });
@@ -1261,8 +1263,8 @@ V.securite = () => `<div class="stack"><div class="grid g2">
 V.infos = () => `<div class="stack"><div class="grid g2">
   <div class="card glass"><h2>${ic('i-pin')}Le lieu</h2><dl class="kv"><dt>Site</dt><dd>Complexe Cheile Grădiștei Fundata</dd><dt>Adresse</dt><dd>Comuna Fundata, nr. 124, Județul Brașov, România</dd><dt>Téléphone</dt><dd>+40 724 372 257</dd><dt>Distance</dt><dd>180 km de l'aéroport, environ 2 h 30 de route</dd></dl>
     <div class="row" style="margin-top:14px"><a class="btn-croc" href="${CONFIG.liens.carte}" target="_blank" rel="noopener">${ic('i-pin')}Voir sur la carte</a><a class="btn-croc sombre" href="${CONFIG.liens.site}" target="_blank" rel="noopener">${ic('i-link')}Site du complexe</a></div></div>
-  <div class="card glass"><h2>${ic('i-plane')}Arriver et repartir</h2><dl class="kv"><dt>Aéroports</dt><dd>Bucarest Henri-Coandă (OTP) ou Bucarest Băneasa (BBU)</dd><dt>Accueil</dt><dd>Lundi 24 mai, arrivée sur site <b>avant 17 h</b>, impératif</dd><dt>Fin des épreuves</dt><dd>Jeudi 27 mai, puis cérémonie de clôture</dd><dt>Départ</dt><dd>Vendredi 28 mai. Comptez environ 2 h 30 de route jusqu'à l'aéroport Henri-Coandă (Otopeni) : réservez un vol en toute fin de matinée au plus tôt, idéalement à partir du début d'après-midi. Si aucun vol ne convient, préférez un retour le samedi, avec une nuit à Bucarest à la charge de l'équipe : c'est aussi l'occasion de visiter la ville.</dd></dl></div>
-  <div class="card glass"><h2>${ic('i-bus')}Navettes</h2><ul class="list"><li>Prise en charge à l'aéroport et transfert vers l'hébergement.</li><li>Navette retour le vendredi vers l'aéroport, assurée par l'organisation : environ 2 h 30 de route. Vols à prévoir en toute fin de matinée au plus tôt, idéalement l'après-midi.</li><li>Déplacements des épreuves et des visites du mercredi pris en charge.</li><li>Tout autre déplacement ou nuitée reste à la charge des équipes.</li></ul></div>
+  <div class="card glass"><h2>${ic('i-plane')}Arriver et repartir</h2><dl class="kv"><dt>Aéroports</dt><dd>Bucarest Henri-Coandă (OTP) ou Bucarest Băneasa (BBU)</dd><dt>Accueil</dt><dd>Lundi 24 mai, arrivée sur site <b>avant 17 h</b>, impératif</dd><dt>Fin des épreuves</dt><dd>Jeudi 27 mai, puis cérémonie de clôture</dd><dt>Départ</dt><dd>Vendredi 28 mai. Le car quitte le complexe à 9 h et arrive à l'aéroport Henri-Coandă (Otopeni) vers 11 h 30, après environ 2 h 30 de route : réservez un vol à partir du début d'après-midi. Si aucun vol ne convient, préférez un retour le samedi, avec une nuit à Bucarest à la charge de l'équipe : c'est aussi l'occasion de visiter la ville.</dd></dl></div>
+  <div class="card glass"><h2>${ic('i-bus')}Navettes</h2><ul class="list"><li>Prise en charge à l'aéroport et transfert vers l'hébergement.</li><li>Navette retour le vendredi vers l'aéroport, assurée par l'organisation : environ 2 h 30 de route. Départ du complexe à 9 h : vols à prévoir à partir du début d'après-midi.</li><li>Déplacements des épreuves et des visites du mercredi pris en charge.</li><li>Tout autre déplacement ou nuitée reste à la charge des équipes.</li></ul></div>
   <div class="card glass"><h2>${ic('i-euro')}Le forfait</h2><p><b class="d" style="font-family:var(--font-d);font-size:2.4rem">350 €</b> par participant</p><p class="muted">Hébergement, restauration, transferts, matériel et installations. Soit 3 500 € pour une équipe de 10 personnes.</p><p class="small muted" style="margin-top:8px">Une assurance annulation est vivement conseillée. Aucun remboursement du voyage ne sera réalisé.</p><a class="btn-croc sombre" href="#dossier" style="margin-top:12px">Calculer mon forfait</a></div>
   </div></div>`;
 
