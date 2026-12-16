@@ -41,7 +41,6 @@ const DELEGATIONS = [
   ['ankara', 'Lycée français Charles de Gaulle', 'Ankara', 'Turquie'],
   ['istanbul', 'Lycée français Pierre Loti', 'Istanbul', 'Turquie'],
   ['athenes', 'Lycée franco-hellénique Eugène Delacroix', 'Athènes', 'Grèce'],
-  ['rome', 'Lycée Chateaubriand', 'Rome', 'Italie'],
   ['prague', 'Lycée français de Prague', 'Prague', 'République tchèque'],
   ['vienne', 'Lycée français de Vienne', 'Vienne', 'Autriche'],
   ['erevan', 'Lycée français Anatole France', 'Erevan', 'Arménie'],
@@ -52,7 +51,9 @@ const DELEGATIONS = [
   ['londres', 'Lycée français Charles de Gaulle', 'Londres', 'Royaume-Uni'],
   ['madrid', 'Lycée français de Madrid', 'Madrid', 'Espagne'],
   ['barcelone', 'Lycée français de Barcelone', 'Barcelone', 'Espagne'],
-  ['lisbonne', 'Lycée français Charles Lepierre', 'Lisbonne', 'Portugal']
+  ['lisbonne', 'Lycée français Charles Lepierre', 'Lisbonne', 'Portugal'],
+  ['riga', 'Lycée français international Jules Verne', 'Riga', 'Lettonie'],
+  ['rueil', 'Lycée Richelieu', 'Rueil-Malmaison', 'France']
 ];
 
 /* ---------- Installation (à exécuter une seule fois) ---------- */
