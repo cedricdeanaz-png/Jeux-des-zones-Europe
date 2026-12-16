@@ -722,12 +722,12 @@ const DELEGATIONS = [
 ];
 
 const EPREUVES = [
-  { id: 'montee', nom: `Montée impossible`, picto: 's-montee', jour: 'Mardi 25 mai', lieu: 'Complexe Cheile Grădiștei',
+  { id: 'montee', nom: `Montée impossible`, picto: 's-montee', jour: 'Mardi 25 mai, 11 h', lieu: 'Piste de ski du complexe',
     accroche: `Relais d'obstacles en côte, par binômes.`,
     principe: `Sur la piste de ski en herbe (250 à 300 m, pente de 20 à 25 %), l'équipe de six fait trois montées par binômes. Chaque binôme franchit cinq obstacles dans l'ordre, puis chaque coureur pose sa pièce de puzzle au sommet. Le chrono s'arrête quand le puzzle de six pièces est complet. Bonus au tir de précision final. Responsable de l'épreuve : Veronica.`,
     reglement: 'https://cedricdeanaz-png.github.io/Jeux-des-zones-Europe/reglements/JZE2027_Montee-impossible_1_Reglement.pdf',
     docs: [{ nom: 'Règlement modifiable (Word, Drive de la ligue)', url: 'https://drive.google.com/file/d/1a_eq3OdURo5hYLJFtPTQZdDiknJhoA9I/view' }] },
-  { id: 'rugby-flag', nom: `Rugby-flag`, picto: 's-rugby', jour: 'Mardi 25 mai', lieu: 'Complexe Cheile Grădiștei',
+  { id: 'rugby-flag', nom: `Rugby-flag`, picto: 's-rugby', jour: 'Mardi 25 mai, 15 h', lieu: 'Terrain de football du complexe',
     accroche: `Le rugby sans contact, à 4 contre 4.`,
     principe: `Tournoi mixte à 4 contre 4 : pour arrêter le porteur, on lui arrache un des flags accrochés à sa ceinture. Matchs de 2 × 6 minutes, 4 poules de 6, puis phase de classement où chaque place est disputée. Responsable de l'épreuve : Grégoire.`,
     reglement: 'https://cedricdeanaz-png.github.io/Jeux-des-zones-Europe/reglements/JZE2027_Rugby-flag_1_Reglement.pdf',
@@ -737,56 +737,68 @@ const EPREUVES = [
     principe: `Les huit élèves, groupés et accompagnés, suivent un parcours de défis sur l'application ActionBound dans le centre historique : logique, sport, histoire, rencontres. Deux vagues de douze équipes, trois heures au plus, classement au temps et aux défis réalisés. Responsable de l'épreuve : Hugo.`,
     reglement: 'https://cedricdeanaz-png.github.io/Jeux-des-zones-Europe/reglements/JZE2027_Course-orientation_1_Reglement.pdf',
     docs: [{ nom: 'Règlement modifiable (Word, Drive de la ligue)', url: 'https://drive.google.com/file/d/17Nhm0KeYo8QgzdiRjSwOdMXpz22XRBgP/view' }] },
-  { id: 'volley', nom: `Volleyball sur gazon`, picto: 's-volley', jour: 'Mercredi 26 mai (poules) · jeudi 27 mai (phase finale)', lieu: 'Complexe Cheile Grădiștei',
+  { id: 'volley', nom: `Volleyball sur gazon`, picto: 's-volley', jour: 'Jeudi 27 mai, 9 h et 11 h', lieu: 'Terrain synthétique du complexe (à confirmer)',
     accroche: `Tournoi mixte à 4 contre 4 sur herbe.`,
-    principe: `Un set de 12 minutes, avec trois binômes mixtes qui tournent toutes les 4 minutes : chacun joue 8 minutes. Quatre poules de six, puis une phase finale où toutes les places sont disputées, sur six terrains. Responsable de l'épreuve : Ruben.`,
+    principe: `Le tournoi se joue le jeudi matin, en deux groupes qui alternent avec le bike & run. Un set de 12 minutes, avec trois binômes mixtes qui tournent toutes les 4 minutes : chacun joue 8 minutes. Quatre poules de six, puis une phase finale où toutes les places sont disputées, sur six terrains. Responsable de l'épreuve : Ruben.`,
     reglement: 'https://cedricdeanaz-png.github.io/Jeux-des-zones-Europe/reglements/JZE2027_Volleyball_1_Reglement.pdf',
     docs: [{ nom: 'Règlement modifiable (Word, Drive de la ligue)', url: 'https://drive.google.com/file/d/1qc8Wu8OGTE2ECI9QxYZs_tWTSvKZjEAn/view' }] },
-  { id: 'bike-run', nom: `Bike & run`, picto: 's-bike', jour: 'Jeudi 27 mai', lieu: 'Complexe Cheile Grădiștei',
+  { id: 'bike-run', nom: `Bike & run`, picto: 's-bike', jour: 'Jeudi 27 mai, 9 h et 11 h', lieu: 'Piste VTT XCO du complexe',
     accroche: `Un vélo pour deux, en relais.`,
     principe: `Trois binômes mixtes se relaient sur une boucle de 3,5 km de la piste VTT. L'un roule, l'autre court, on échange le vélo quand on veut, sans jamais s'éloigner de plus de 10 m. Le relais se passe dans le box, casque attaché. Responsable de l'épreuve : Manon.`,
     reglement: 'https://cedricdeanaz-png.github.io/Jeux-des-zones-Europe/reglements/JZE2027_Bike-and-run_1_Reglement.pdf',
     docs: [{ nom: 'Règlement modifiable (Word, Drive de la ligue)', url: 'https://drive.google.com/file/d/1kvJpGMvtboDA-w3Abo5hNrN1SD8GDCo2/view' }, { nom: `Feuille de course`, url: 'https://cedricdeanaz-png.github.io/Jeux-des-zones-Europe/reglements/JZE2027_Bike-and-run_5_Feuille_de_course.pdf' }] },
-  { id: 'laser-run', nom: `Laser-run`, picto: 's-laser', jour: 'Jeudi 27 mai', lieu: 'Complexe Cheile Grădiștei',
+  { id: 'laser-run', nom: `Laser-run`, picto: 's-laser', jour: 'Jeudi 27 mai, 15 h', lieu: 'Piste de biathlon du complexe',
     accroche: `Courir, viser, repartir, en relais.`,
     principe: `Six relayeurs, deux passages chacun : un tour de 600 m, puis un tir au pistolet laser à 5 m (cinq touches, une minute, 1 min 30 au plus), avant de passer le relais. Vagues de six équipes, un poste de tir par équipe. Responsable de l'épreuve : Alice.`,
     reglement: 'https://cedricdeanaz-png.github.io/Jeux-des-zones-Europe/reglements/JZE2027_Laser-run_1_Reglement.pdf',
     docs: [{ nom: 'Règlement modifiable (Word, Drive de la ligue)', url: 'https://drive.google.com/file/d/1E0JQC3kRHv-fYUw2Nk8Nrq9MpuiypVu_/view' }] },
-  { id: 'danse', nom: `Battle de danse`, picto: 's-danse', jour: 'Mercredi 26 mai, 20 h 30', lieu: 'Complexe Cheile Grădiștei',
+  { id: 'danse', nom: `Battle de danse`, picto: 's-danse', jour: 'Mercredi 26 mai, 20 h 30', lieu: 'Gymnase du complexe (à confirmer)',
     accroche: `La battle du mercredi soir.`,
     principe: `Les huit élèves de chaque équipe entrent dans le cercle (cypher), en style libre, pendant trois minutes au plus, sur leur musique. Six jeunes juges notent chacun de 0 à 10 : technique, créativité, musicalité, énergie, esprit d'équipe. Bonus pour un accessoire qui représente la délégation. Responsable de l'épreuve : Hedi.`,
     reglement: 'https://cedricdeanaz-png.github.io/Jeux-des-zones-Europe/reglements/JZE2027_Battle-de-danse_1_Reglement.pdf',
     docs: [{ nom: 'Règlement modifiable (Word, Drive de la ligue)', url: 'https://drive.google.com/file/d/1dG1-9AzDDdqJveeR8pLxPLDUChO7LWpp/view' }] }
 ];
 
-/* Programme prévisionnel (dossier de présentation). type : sport | culture | ceremonie | orga */
+/* Programme (tableau d'organisation du 16 décembre 2026). type : sport | culture | ceremonie | orga
+   Les lieux suivis de « à confirmer » restent à arrêter avec le complexe. */
 const PROGRAMME = [
   { date: '2027-05-24', jour: 'Lundi', titre: 'Accueil', items: [
-    { t: 'Accueil des délégations et transfert', type: 'orga', heure: 'Arrivée sur site avant 17 h, impératif', lieu: 'Aéroports de Bucarest → Cheile Grădiștei',
+    { t: 'Arrivée des délégations', type: 'orga', heure: 'À partir de 12 h · sur site avant 17 h, impératif', lieu: 'Aéroports de Bucarest → Cheile Grădiștei',
       d: `Prise en charge à l'aéroport, puis route vers le complexe : 180 km, environ 2 h 30.` },
-    { t: 'Ateliers de découverte', type: 'sport', h: `L'après-midi`, lieu: 'Complexe Cheile Grădiștei', d: `Laser, volley, VTT : les délégations découvrent les épreuves des Jeux dans des ateliers animés par les jeunes officiels.` },
-    { t: 'Réunion des responsables : règlements et échanges', type: 'orga', h: '20 h', lieu: 'Salle de conférence', d: 'Après le dîner de 19 h.' }
+    { t: 'Ateliers de découverte', type: 'sport', h: 'Dès l\'arrivée', lieu: 'Aire de jeux du complexe', d: `Laser, volley, VTT… : les délégations découvrent les épreuves des Jeux.` },
+    { t: 'Dîner', type: 'orga', h: '19 h', lieu: 'Restaurant du complexe' },
+    { t: 'Réunion des responsables : règlements, débriefing, échanges', type: 'orga', h: '20 h', lieu: 'Salle de conférence' },
+    { t: 'Couvre-feu', type: 'orga', h: '22 h' }
   ]},
   { date: '2027-05-25', jour: 'Mardi', titre: 'Ouverture', items: [
-    { t: `Cérémonie d'ouverture`, type: 'ceremonie', h: '9 h 30', lieu: 'Tribune de la piste de biathlon', d: 'Défilé des délégations en tenue de sport, mot d\'accueil et lecture de la charte.' },
+    { t: 'Petit déjeuner', type: 'orga', h: '8 h' },
+    { t: `Cérémonie d'ouverture`, type: 'ceremonie', h: '9 h 30', lieu: 'Tribune de la piste de biathlon (à confirmer)', d: 'Défilé des délégations en tenue de sport, mot d\'accueil et lecture de la charte.' },
     { t: 'Montée impossible', type: 'sport', ep: 'montee', h: '11 h', lieu: 'Piste de ski', d: `Relais d'obstacles en côte.` },
-    { t: 'Rugby-flag', type: 'sport', ep: 'rugby-flag', lieu: 'Complexe Cheile Grădiștei' },
-    { t: 'Soirée des pays', type: 'culture', h: '19 h', lieu: 'Restaurant du complexe', d: 'Avec le dîner.' }
+    { t: 'Déjeuner', type: 'orga', h: '13 h' },
+    { t: 'Tournoi de rugby-flag', type: 'sport', ep: 'rugby-flag', h: '15 h', lieu: 'Terrain de football du complexe' },
+    { t: 'Soirée des pays', type: 'culture', h: '19 h', lieu: 'Restaurant du complexe', d: 'Avec un dîner simple. Chaque délégation présente son pays.' },
+    { t: 'Couvre-feu', type: 'orga', h: '22 h' }
   ]},
   { date: '2027-05-26', jour: 'Mercredi', titre: 'Bran et Brașov', items: [
-    { t: 'Visite du château de Bran', type: 'culture', h: 'Départ à 9 h 30', lieu: 'Bran', d: `Déplacement pris en charge par l'organisation. Panier-repas pour le déjeuner, retour au complexe vers 18 h.` },
-    { t: `Course d'orientation dans Brașov`, type: 'sport', ep: 'orientation', lieu: 'Brașov' },
-    { t: 'Volleyball sur gazon : phase de poules', type: 'sport', ep: 'volley', lieu: 'Complexe Cheile Grădiștei' },
-    { t: 'Battle de danse', type: 'sport', ep: 'danse', h: '20 h 30', lieu: 'Complexe Cheile Grădiștei', d: 'Après le dîner de 19 h.' }
+    { t: 'Petit déjeuner', type: 'orga', h: '8 h' },
+    { t: 'Journée à Bran et Brașov', type: 'culture', h: 'Départ à 9 h 30', lieu: 'Bran, Brașov', d: `Déplacement pris en charge par l'organisation. Panier-repas pour le déjeuner, retour au complexe à 18 h.` },
+    { t: `Course d'orientation dans Brașov`, type: 'sport', ep: 'orientation', lieu: 'Centre historique de Brașov' },
+    { t: 'Dîner', type: 'orga', h: '19 h' },
+    { t: 'Battle de danse', type: 'sport', ep: 'danse', h: '20 h 30', lieu: 'Gymnase (à confirmer)' },
+    { t: 'Couvre-feu', type: 'orga', h: '22 h' }
   ]},
-  { date: '2027-05-27', jour: 'Jeudi', titre: 'Finales', items: [
-    { t: 'Bike & run', type: 'sport', ep: 'bike-run', h: '9 h', lieu: 'Piste VTT XCO du complexe', d: 'Boucle de 3,5 km.' },
-    { t: 'Laser-run', type: 'sport', ep: 'laser-run', h: '15 h', lieu: 'Piste de biathlon' },
-    { t: 'Tournoi de volley : phase finale', type: 'sport', ep: 'volley', lieu: 'Complexe Cheile Grădiștei' },
-    { t: 'Soirée de clôture', type: 'ceremonie', h: '19 h', lieu: 'Salle des évènements', d: 'Dîner et cérémonie de clôture, préparée à partir de 17 h.' }
+  { date: '2027-05-27', jour: 'Jeudi', titre: 'Dernières épreuves et clôture', items: [
+    { t: 'Petit déjeuner', type: 'orga', h: '8 h' },
+    { t: 'Bike & run (groupe 1) et tournoi de volley (groupe 2)', type: 'sport', ep: 'bike-run', h: '9 h', lieu: 'Piste VTT XCO du complexe · terrain synthétique (à confirmer)', d: 'Boucle de 3,5 km. Les deux groupes échangent à 11 h.' },
+    { t: 'Tournoi de volley (groupe 1) et bike & run (groupe 2)', type: 'sport', ep: 'volley', h: '11 h', lieu: 'Terrain synthétique (à confirmer) · piste VTT XCO' },
+    { t: 'Déjeuner', type: 'orga', h: '13 h' },
+    { t: 'Laser-run', type: 'sport', ep: 'laser-run', h: '15 h', lieu: 'Piste de biathlon', d: 'En 2, 3 ou 4 séries.' },
+    { t: 'Soirée de clôture', type: 'ceremonie', h: '19 h', lieu: 'Salle des évènements', d: 'Dîner et cérémonie de clôture, préparée à partir de 17 h.' },
+    { t: 'Couvre-feu', type: 'orga', h: '23 h' }
   ]},
   { date: '2027-05-28', jour: 'Vendredi', titre: 'Départ', items: [
-    { t: `Départ et transfert vers l'aéroport`, type: 'orga', heure: 'Départ du complexe à 9 h', lieu: 'Cheile Grădiștei → aéroports de Bucarest', d: `Navette retour assurée par l'organisation. Le car quitte le complexe à 9 h et arrive à l'aéroport Henri-Coandă (Otopeni) vers 11 h 30, après environ 2 h 30 de route : réservez un vol à partir du début d'après-midi. Si aucun vol ne convient, préférez un retour le samedi, avec une nuit à Bucarest à la charge de l'équipe : c'est aussi l'occasion de visiter la ville.` }
+    { t: 'Petit déjeuner', type: 'orga', h: '8 h' },
+    { t: `Départ et transfert vers l'aéroport`, type: 'orga', heure: 'Départ du complexe à 9 h', lieu: 'Cheile Grădiștei → aéroports de Bucarest', d: `Navette retour assurée par l'organisation, panier-repas fourni. Le car arrive à l'aéroport vers 11 h 30.` }
   ]}
 ];
 
