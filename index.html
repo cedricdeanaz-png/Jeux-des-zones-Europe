@@ -804,8 +804,6 @@ const PROGRAMME = [
 
 /* Annonces : la plus récente en premier. date facultative au format AAAA-MM-JJ. */
 const ANNONCES = [
-  { titre: 'Fiche d\'engagement et fiche 1 : date reportée au 16 décembre', tag: 'Nouveau',
-    texte: `La fiche d'engagement de l'établissement et la fiche 1 (finance) sont à retourner pour le 16 décembre 2026.`, vers: 'dossier' },
   { titre: 'Retour le vendredi 28 mai : pas de vol trop tôt', tag: 'Conseil',
     texte: `Le car quitte le complexe à 9 h et arrive à l'aéroport Henri-Coandă (Otopeni) vers 11 h 30, après environ 2 h 30 de route : réservez un vol à partir du début d'après-midi. Si aucun vol ne convient, préférez un retour le samedi, avec une nuit à Bucarest à la charge de l'équipe : c'est aussi l'occasion de visiter la ville.`, vers: 'infos' },
   { titre: 'Dossier administratif : dépôt pour le 15 avril 2027', tag: 'Rappel',
@@ -858,8 +856,8 @@ const PIECES = [
 ];
 
 const ECHEANCES = [
-  { date: '2026-12-16', t: `Fiche d'engagement, fiche 1 et premier virement`, d: 'Date reportée au 16 décembre 2026.' },
   { date: '2026-11-13', t: 'Publication de la liste des participants', d: 'Semaine du 9 au 13 novembre 2026.' },
+  { date: '2026-12-16', t: `Fiche d'engagement, fiche 1 et premier virement`, d: 'Date reportée au 16 décembre 2026.' },
   { date: '2027-04-15', t: 'Dépôt des fiches 2 à 6', d: `Dans l'application, rubrique « Dossier administratif ».` },
   { date: '2027-05-24', t: 'Accueil des délégations', d: 'Arrivée sur site avant 17 h.' },
   { date: '2027-05-28', t: 'Départ', d: `Navette retour vers l'aéroport. Départ du complexe à 9 h, vols à partir du début d'après-midi.` }
@@ -979,11 +977,13 @@ let etatFeuille = '';
 /* ---------- État ---------- */
 const etat = {
   jour: 0, filtre: 'tout', epreuve: EPREUVES[0].id,
-  moi: store.get('moi', ''), faites: store.get('fiches', {}), vues: store.get('annonces', 0),
+  moi: store.get('moi', ''), faites: store.get('fiches', {}), vues: Math.min(store.get('annonces', 0), ANNONCES.length),
   nEleves: 8, nAdultes: 2,
   depot: Object.assign({ ok: false, envoi: false }, store.get('depot', {}))
 };
 const equipes = () => DELEGATIONS.flatMap(d => (d.equipes > 1 ? Array.from({ length: d.equipes }, (_, i) => `${d.etab}, ${d.ville} (équipe ${i + 1})`) : [`${d.etab}, ${d.ville}`])).concat(estDemo() ? DEMO_EQUIPES : []);
+
+store.set('annonces', etat.vues); // si une annonce a été retirée, la prochaine sera bien signalée comme non lue
 
 /* ---------- Menu ---------- */
 const NAV = [
@@ -1079,7 +1079,7 @@ V.programme = () => {
   const a = auj(), j = PROGRAMME[etat.jour];
   const items = j.items.filter(i => etat.filtre === 'tout' || i.type === etat.filtre);
   return `<div class="stack">
-  <div class="card glass"><div class="row between"><div><p class="eyebrow">Programme prévisionnel</p><p class="lead">Choisissez un jour. Les horaires précis seront publiés ici dès qu'ils seront arrêtés.</p></div>
+  <div class="card glass"><div class="row between"><div><p class="eyebrow">Programme prévisionnel</p><p class="lead">Choisissez un jour. Quelques lieux et horaires restent à confirmer : ils sont signalés et seront mis à jour ici.</p></div>
     </div>
     <div class="jours" role="tablist" aria-label="Jours">${PROGRAMME.map((p, i) => `<button class="cercueil" role="tab" type="button" aria-selected="${i === etat.jour}" data-act="jour" data-i="${i}" aria-label="${p.jour} ${Number(p.date.slice(8))} mai, ${p.titre}">${p.date === a ? `<svg class="auj" viewBox="0 0 100 42"><use href="#i-bat"/></svg>` : ''}<span class="fond"><span>${p.jour}</span><b>${Number(p.date.slice(8))}</b><span>mai</span><small>${p.titre}</small></span><span class="couvercle"><svg viewBox="0 0 100 42" aria-hidden="true"><use href="#i-bat"/></svg><span>${p.jour.slice(0, 3)}</span><b>${Number(p.date.slice(8))}</b></span></button>`).join('')}</div>
     <div class="chips" role="group" aria-label="Filtrer">${Object.entries(TYPES).map(([k, v]) => `<button class="chip" type="button" aria-pressed="${etat.filtre === k}" data-act="filtre" data-f="${k}">${v}</button>`).join('')}</div>
@@ -1087,7 +1087,7 @@ V.programme = () => {
   <div class="timeline">${items.length ? items.map((i, n) => `<article class="etape glass">
       <div class="row"><span class="pill ${i.type}">${TYPES[i.type]}</span>${i.heure ? `<span class="pill alerte">${ic('i-clock')}${esc(i.heure)}</span>` : i.h ? `<span class="pill">${ic('i-clock')}${esc(i.h)}</span>` : `<span class="pill attente">${ic('i-clock')}Horaire à confirmer</span>`}</div>
       <h3>${esc(i.t)}</h3>${i.d ? `<p class="muted">${esc(i.d)}</p>` : ''}
-      <div class="meta"><span>${ic('i-pin')}${esc(i.lieu)}</span></div>
+      ${i.lieu ? `<div class="meta"><span>${ic('i-pin')}${esc(i.lieu)}</span></div>` : ''}
       ${i.ep ? `<button class="lien" type="button" data-act="epreuve" data-id="${i.ep}">Fiche de l'épreuve</button>` : ''}
     </article>`).join('') : `<div class="etape glass"><p class="muted">Rien dans cette catégorie ce jour-là.</p></div>`}</div>
   </div>`;
