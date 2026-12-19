@@ -41,6 +41,10 @@
   --font-d:"Germania One","Arial Narrow","Trebuchet MS",sans-serif;
   --font-b:"Barlow",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
   --side-w:292px; --r:14px; --fur:#a8703f;
+  --p1l:#6b5cba;--p1o:#3d3283;--n1l:#dcd7f8;--n1o:#8d84ca;--p2l:#4b4097;--p2o:#281f5f;--n2l:#b5addf;--n2o:#675da9;
+  --co1:#2b2163;--co2:#1b1446;--rl:#4d4180;--ro:#1f1743;--wl:#9488b6;--wo:#4a4074;--tl:#a23450;--to:#561b38;--cadre:#2a2150;
+  --av:#0a071d;--avl:#2c245b;--voile:#8a63b8;--lueur-h:#d1476b;--chemin:#6f62a0;
+  --relief:inset 0 1px 0 rgba(255,255,255,.16),inset 0 -1px 0 rgba(0,0,0,.3);
   color-scheme:dark;
 }
 :root[data-mode="jour"]{
@@ -51,6 +55,10 @@
   --sky:#1f6fc0; --pine:#1f7a55;
   --glass:rgba(255,255,255,.72); --glass-2:rgba(11,42,102,.06); --glass-3:rgba(11,42,102,.1);
   --line:rgba(11,42,102,.17); --shadow:0 18px 44px rgba(22,32,63,.18);
+  --p1l:#e6eef8;--p1o:#a9c0dd;--n1l:#ffffff;--n1o:#d9e6f4;--p2l:#a6c2de;--p2o:#6f96bf;--n2l:#ffffff;--n2o:#c9dbec;
+  --co1:#8fb998;--co2:#558f6d;--rl:#bfb8ab;--ro:#8a8480;--wl:#fcf2de;--wo:#d9c7a7;--tl:#d4653f;--to:#9d4030;--cadre:#6d5848;
+  --av:#2b5a49;--avl:#4f876c;--voile:#ffffff;--lueur-h:#ffd9a0;--chemin:#e9dcc0;
+  --relief:inset 0 1px 0 rgba(255,255,255,.9),inset 0 -1px 0 rgba(11,42,102,.12);
   color-scheme:light;
 }
 
@@ -72,16 +80,25 @@ ul{margin:0;padding:0;list-style:none}
 
 /* ---------- Scène de fond ---------- */
 .scene{position:fixed;inset:0;z-index:-2;background:linear-gradient(180deg,var(--sky-1) 0%,var(--sky-2) 52%,var(--sky-3) 100%);transition:background .6s}
-.scene svg{position:absolute;inset:0;width:100%;height:100%}
-.scene .star{fill:#fff;animation:twinkle 3.2s ease-in-out infinite}
-:root[data-mode="jour"] .scene .stars{opacity:0}
-.scene .astre{fill:var(--moon);opacity:.62}
-:root[data-mode="jour"] .scene .astre{opacity:1}
-.scene .halo{fill:var(--moon);opacity:.1}
-.scene .r1{fill:var(--m1)}.scene .r2{fill:var(--m2)}.scene .r3{fill:var(--m3)}.scene .r4{fill:var(--m4)}
-.scene .fenetre{fill:var(--moon);animation:twinkle 4s ease-in-out infinite}
-:root[data-mode="jour"] .scene .fenetre{opacity:.0;animation:none}
-.scene .brume{fill:url(#g-brume)}
+.scene{overflow:hidden}
+.scene svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible;transform:translate3d(0,calc(var(--defile,0)*var(--k,0)*-1px),0)}
+.scene .c-monts{--k:10}.scene .c-chateau{--k:24}.scene .c-avant{--k:46}
+.scene .star{fill:#fff;opacity:.75}
+.scene .star.vive{animation:twinkle 3.2s ease-in-out infinite}
+:root[data-mode="jour"] .scene :is(.stars,.mers,.filante,.lueur){display:none}
+.scene .p1l{fill:var(--p1l)}.scene .p1o{fill:var(--p1o)}.scene .n1l{fill:var(--n1l)}.scene .n1o{fill:var(--n1o)}
+.scene .p2l{fill:var(--p2l)}.scene .p2o{fill:var(--p2o)}.scene .n2l{fill:var(--n2l)}.scene .n2o{fill:var(--n2o)}
+.scene .co1{fill:var(--co1)}.scene .co2{fill:var(--co2)}.scene .rl{fill:var(--rl)}.scene .ro{fill:var(--ro)}
+.scene .wl{fill:var(--wl)}.scene .wo{fill:var(--wo)}.scene .tl{fill:var(--tl)}.scene .to{fill:var(--to)}
+.scene .joint{fill:none;stroke:var(--cadre);stroke-width:1.4;opacity:.45}
+.scene .baie{fill:var(--cadre)}
+.scene .chemin{fill:var(--chemin);opacity:.8}
+.scene .r4{fill:var(--av)}.scene .av-l{fill:var(--avl)}
+.scene .fenetre{fill:#ffd45e}
+.scene .fenetre.vive{animation:twinkle 4s ease-in-out infinite}
+:root[data-mode="jour"] .scene .fenetre{fill:#5b6f8e;animation:none}
+.scene .filante{position:absolute;top:9%;left:62%;width:130px;height:2px;border-radius:2px;background:linear-gradient(90deg,#fff,transparent);opacity:0;transform:rotate(-24deg);animation:filante 17s ease-in 5s infinite}
+@keyframes filante{0%{opacity:0;transform:rotate(-24deg) translateX(120px)}1%{opacity:.9}5%,100%{opacity:0;transform:rotate(-24deg) translateX(-360px)}}
 @keyframes twinkle{0%,100%{opacity:.95}50%{opacity:.35}}
 
 .bats{position:fixed;inset:0;z-index:-1;pointer-events:none;overflow:hidden}
@@ -99,7 +116,7 @@ ul{margin:0;padding:0;list-style:none}
 
 /* ---------- Structure ---------- */
 .app{display:grid;grid-template-columns:var(--side-w) minmax(0,1fr);min-height:100vh;min-height:100dvh}
-.glass{background:var(--glass);border:1px solid var(--line);-webkit-backdrop-filter:blur(16px) saturate(150%);backdrop-filter:blur(16px) saturate(150%);box-shadow:var(--shadow)}
+.glass{background:var(--glass);border:1px solid var(--line);-webkit-backdrop-filter:blur(16px) saturate(150%);backdrop-filter:blur(16px) saturate(150%);box-shadow:var(--relief),var(--shadow)}
 
 /* Menu de gauche */
 .side{position:sticky;top:0;height:100vh;height:100dvh;display:flex;flex-direction:column;gap:14px;padding:16px 14px 14px;
@@ -518,9 +535,8 @@ footer.pied p{text-align:center;font-size:.82rem;color:var(--muted)}
 .fiche:focus-within{border-color:var(--moon)}
 
 /* Décor : arbres morts, ours sur sa corniche, yeux dans la forêt, brume */
-.scene .arbre{fill:none;stroke:var(--m4);stroke-width:9;stroke-linecap:round;stroke-linejoin:round}
+.scene .arbre{fill:none;stroke:var(--av);stroke-width:9;stroke-linecap:round;stroke-linejoin:round}
 .scene .arbre .fin{stroke-width:4.5}
-.scene .cratere{fill:#000;opacity:.09}
 .scene .yeux{fill:#ff3048;animation:yeux 9s infinite}
 :root[data-mode="jour"] .scene .yeux{display:none}
 @keyframes yeux{0%,58%{opacity:0}62%,88%{opacity:1}91%{opacity:0}93%{opacity:1}97%,100%{opacity:0}}
@@ -1616,37 +1632,83 @@ function installer() { ouvrir(`<h2 id="modal-titre">Installer l'application</h2>
 
 /* ---------- Décor ---------- */
 function decor() {
-  let s = 11; const r = () => (s = (s * 16807) % 2147483647) / 2147483647; const W = 1440, H = 900;
-  const crete = (base, amp, cls) => { let d = `M0 ${H}L0 ${base}`, x = 0, i = 0; while (x < W) { x += 70 + r() * 90; d += `L${x | 0} ${(base - (i++ % 2 ? amp * (.55 + r() * .45) : amp * r() * .3)) | 0}`; } return `<path class="${cls}" d="${d}L${W} ${H}Z"/>`; };
-  let sapins = ''; for (let x = -20; x < W; x += 20 + r() * 26) { const h = 50 + r() * 90, w = 30 + r() * 22; sapins += `<path d="M${x | 0} ${H}L${(x + w / 2) | 0} ${(H - h) | 0}L${(x + w) | 0} ${H}Z"/>`; }
-  let etoiles = ''; for (let i = 0; i < 90; i++) etoiles += `<circle class="star" cx="${(r() * W) | 0}" cy="${(r() * 520) | 0}" r="${(.6 + r() * 1.6).toFixed(1)}" style="animation-delay:${(r() * 3).toFixed(1)}s"/>`;
-  const fen = (x, y, d) => `<rect class="fenetre" x="${x}" y="${y}" width="8" height="13" rx="4" style="animation-delay:${d}s"/>`;
+  let s = 11; const r = () => (s = (s * 16807) % 2147483647) / 2147483647;
+  const debout = matchMedia('(orientation:portrait)').matches, W = debout ? 620 : 1440, H = debout ? 1240 : 900; // une composition pour le téléphone, une pour l'ordinateur
+  let etoiles = ''; for (let i = 0; i < (debout ? 70 : 110); i++) etoiles += `<circle class="star ${i % 4 ? '' : 'vive'}" cx="${(r() * W) | 0}" cy="${(r() * H * .58) | 0}" r="${(.6 + r() * 1.5).toFixed(1)}" style="animation-delay:${(r() * 3).toFixed(1)}s"/>`;
+  const n = v => v.toFixed(1), pts = l => l.map(([x, y]) => `${n(x)} ${n(y)}`).join('L');
+  // Un sommet : versant à l'ombre, versant éclairé par la lune, neige.
+  const sommet = (x, y, w, base, c) => {
+    const T = [0, .12, .27, .45, .7, 1], h = base - y, j = k => (r() - .5) * k;
+    const G = T.map((t, i) => [x - w * t + (i && i < 5 ? j(w * .09) : 0), y + h * t]), D = T.map((t, i) => [x + w * t + (i && i < 5 ? j(w * .09) : 0), y + h * t]);
+    const A = T.map((t, i) => [x + (i ? w * (.05 + .16 * t) * (i % 2 ? 1 : -.5) : 0), y + h * t]);
+    const bas = (a, b) => { const z = []; for (let i = 1; i < 5; i++) z.push([a[0] + (b[0] - a[0]) * i / 5, a[1] + (b[1] - a[1]) * i / 5 + (i % 2 ? h * .1 : -h * .03)]); return z; };
+    return `<path class="p${c}o" d="M${pts([...G, ...[...A].reverse()])}Z"/><path class="p${c}l" d="M${pts([...D, ...[...A].reverse()])}Z"/>`
+      + `<path class="n${c}o" d="M${pts([G[0], G[1], G[2], ...bas(G[2], A[2]), A[2], A[1]])}Z"/><path class="n${c}l" d="M${pts([D[0], D[1], D[2], ...bas(D[2], A[2]), A[2], A[1]])}Z"/>`;
+  };
+  const voile = (y, h, o) => `<rect x="-40" y="${y}" width="${W + 80}" height="${h}" fill="url(#g-voile)" opacity="${o}"/>`;
+  // Sapins à étages, avec un côté éclairé.
+  const rang = (y, a, b, pas, cl, cl2, vide = [0, 0]) => { let d = '', e = ''; for (let x = -20; x < W + 20; x += pas * (.6 + r() * .8)) { if (x > vide[0] && x < vide[1]) continue; const h = a + r() * b, w = h * .21, y0 = y(x) + 8; let g = '', q = `M${n(x)} ${n(y0 - h)}`; for (let i = 1; i < 5; i++) { const yi = y0 - h + h * .23 * i, wi = w * (.3 + .2 * i); q += `L${n(x + wi)} ${n(yi)}L${n(x + wi * .5)} ${n(yi - h * .03)}`; g = `L${n(x - wi * .5)} ${n(yi - h * .03)}L${n(x - wi)} ${n(yi)}` + g; } d += `${q}L${n(x + 2)} ${n(y0)}L${n(x - 2)} ${n(y0)}${g}Z`; e += `${q}L${n(x + 1)} ${n(y0 - h * .09)}Z`; } return `<path class="${cl}" d="${d}"/>${cl2 ? `<path class="${cl2}" opacity=".5" d="${e}"/>` : ''}`; };
+  const colline = (y, cls) => { let d = `M-40 ${H + 90}`; for (let x = -40; x <= W + 40; x += 20) d += `L${x} ${n(y(x))}`; return `<path class="${cls}" d="${d}L${W + 40} ${H + 90}Z"/>`; };
+  // Château de Bran, à peu près : murs clairs, toits de tuiles, tours pointues, sur son rocher.
+  let nf = 0;
+  const fen = (x, y, e = 1) => `<circle class="lueur" cx="${x}" cy="${y}" r="${20 * e}" fill="url(#g-lueur)"/><path class="fenetre ${nf++ % 3 ? '' : 'vive'}" style="animation-delay:-${nf * .9 % 4}s" d="M${x - 4 * e} ${y + 7 * e}v${-9 * e}a${4 * e} ${4 * e} 0 0 1 ${8 * e} 0v${9 * e}z"/>`;
+  const mur = (x, y, w, h) => `<rect class="wl" x="${x}" y="${y}" width="${w}" height="${h}"/><rect class="wo" x="${x}" y="${y}" width="${n(w * .42)}" height="${h}"/>`;
+  const fleche = (x, y, w, h) => `<path class="to" d="M${x - 7} ${y}Q${x + w * .4} ${y - h * .3} ${x + w / 2} ${y - h}L${x + w * .46} ${y + 4}Z"/><path class="tl" d="M${x + w + 7} ${y}Q${x + w * .6} ${y - h * .3} ${x + w / 2} ${y - h}L${x + w * .46} ${y + 4}Z"/>`;
+  const toit = (x, y, w, h, i) => `<path class="tl" d="M${x - 8} ${y}L${x + i} ${y - h}H${x + w - i}L${x + w + 8} ${y}Z"/><path class="to" d="M${x - 8} ${y}L${x + i} ${y - h}L${x + i + 10} ${y}Z"/><path class="joint" d="M${x + 16} ${y - h * .3}H${x + w - 4}M${x + 22} ${y - h * .62}H${x + w - 12}"/>`;
+  const creneaux = (x, y, w) => { let d = ''; for (let i = 0; i < w - 6; i += 17) d += `M${x + i} ${y + 1}v-10h10v10z`; return `<path class="wl" d="${d}"/>`; };
+  const pierres = (x, y, w, h, k) => { let d = ''; for (let i = 0; i < k; i++) d += `M${n(x + 6 + r() * (w - 24))} ${n(y + 8 + r() * (h - 14))}h${n(7 + r() * 7)}`; return `<path class="joint" d="${d}"/>`; };
+  const chateau = `<path class="ro" d="M-150 190L-96 96L-70 90L-44 22L-20 6L370 6L392 48L420 62L470 190Z"/><path class="rl" d="M120 190L150 70L128 22L370 6L392 48L420 62L470 190L360 190L330 96L300 190L236 190L226 88L190 190ZM-96 96L-70 90L-44 22L-20 6L-30 60L-58 110Z"/>
+      ${mur(150, -262, 84, 270)}${toit(150, -262, 84, 78, 30)}${fen(176, -232)}${fen(208, -232)}${fen(192, -186)}${pierres(150, -250, 84, 140, 8)}
+      ${mur(20, -176, 56, 186)}${fleche(20, -176, 56, 116)}${fen(48, -146)}${fen(48, -98)}
+      ${mur(62, -118, 236, 130)}${toit(62, -118, 236, 62, 34)}
+      ${fleche(104, -136, 22, 40)}${fen(115, -129, .7)}${fleche(250, -136, 22, 40)}${fen(261, -129, .7)}
+      ${[92, 126, 246, 276].map(x => fen(x, -84)).join('')}${pierres(62, -110, 236, 60, 12)}
+      ${mur(284, -214, 54, 224)}${fleche(284, -214, 54, 128)}${fen(311, -182)}${fen(311, -132)}${pierres(284, -200, 54, 150, 7)}
+      <path class="baie" d="M310-336v-38h2v38z"/><path class="tl" d="M312-374q12-6 26 1q-9 5-8 12q-10-5-18 1z"/>
+      ${mur(166, -146, 38, 156)}${fleche(166, -146, 38, 76)}${fen(185, -116)}${fen(185, -76)}
+      ${mur(-34, -44, 408, 56)}${creneaux(-34, -44, 408)}${pierres(-34, -40, 408, 44, 20)}
+      <circle class="lueur" cx="185" cy="-6" r="46" fill="url(#g-lueur)"/><path class="baie" d="M168 12v-24a17 17 0 0 1 34 0v24z"/><path class="fenetre" d="M174 12v-22a11 11 0 0 1 22 0v22z"/>
+      <path class="chemin" d="M172 12H198C214 40 270 52 252 82C232 112 130 110 120 146C116 166 150 180 176 190H92C62 172 60 150 78 132C110 102 206 104 214 78C218 58 176 44 172 12Z"/>`;
+  const maison = (x, y, e, c) => `<g transform="translate(${x} ${y}) scale(${e})">${mur(0, -22, 34, 26)}<path class="to" d="M-5-20L10-48H20L14-20Z"/><path class="tl" d="M14-20L10-48H28L39-20Z"/>${fen(23, -9, .6)}${c ? `${mur(40, -54, 18, 58)}${fleche(40, -54, 18, 44)}${fen(49, -40, .6)}` : ''}</g>`;
   const arbre = `<path d="M0 0C7-80-7-150 4-232M2-118C-30-150-46-170-74-180M3-162C30-192 46-202 84-208"/><path class="fin" d="M-36-153C-42-178-40-192-50-210M42-198C48-218 46-228 56-244M4-232C-4-258-16-270-24-292M4-232C16-252 26-258 32-280M-74-180C-88-182-96-190-104-204M84-208C96-208 104-214 112-226"/>`;
   const css = [...document.querySelectorAll('style')].map(x => x.textContent).join('');
   const img = n => (css.match(new RegExp('--cs' + n + "\\s*:\\s*url\\(['\"]?(data:image/[^'\")]+)")) || [])[1] || '';
   const pendue = (x, y, t, n = 2) => img(n) ? `<image href="${img(n)}" xlink:href="${img(n)}" x="${x}" y="${y}" width="${t * 1.6}" height="${t * 3.3}"/>` : '';
-  const yeux = [[520, 852, 0], [712, 874, 3.1], [985, 862, 5.4], [1236, 848, 1.7], [330, 880, 6.6]].map(([x, y, d]) => `<g class="yeux" style="animation-delay:-${d}s"><circle cx="${x}" cy="${y}" r="2.3"/><circle cx="${x + 9}" cy="${y}" r="2.3"/></g>`).join('');
-  $('#scene').innerHTML = `<svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="xMidYMax slice">
-    <g class="stars">${etoiles}</g><circle class="halo" cx="1170" cy="170" r="140"/><circle class="astre" cx="1170" cy="170" r="76"/>
-    <circle class="cratere" cx="1146" cy="150" r="15"/><circle class="cratere" cx="1196" cy="196" r="10"/><circle class="cratere" cx="1190" cy="136" r="6"/>
-    ${crete(560, 250, 'r1')}${crete(660, 200, 'r2')}
-    <g class="r3" transform="translate(850 420) scale(1.5)"><path d="M-220 340Q80 70 400 340Z"/>
-      <rect x="30" y="112" width="150" height="90"/><path d="M30 113v-11h11v11h11v-11h11v11h11v-11h11v11h11v-11h11v11h11v-11h11v11h11v-11h11v11h11v-11h11v11z"/>
-      <rect x="10" y="64" width="34" height="140"/><path d="M4 64L27 4L50 64Z"/>
-      <rect x="150" y="40" width="40" height="164"/><path d="M142 40L170-36L198 40Z"/><path d="M169-36v-17l14 5-14 6z"/>
-      <rect x="84" y="72" width="30" height="60"/><path d="M78 72L99 26L120 72Z"/>
-      <rect x="120" y="90" width="20" height="40"/><path d="M116 90L130 60L144 90Z"/>
-      <rect x="-22" y="122" width="24" height="84"/><path d="M-27 122L-10 86L7 122Z"/>
-      ${fen(166, 66, 0)}${fen(166, 110, 1.6)}${fen(23, 88, 1.3)}${fen(95, 86, 2.1)}${fen(60, 138, .6)}${fen(126, 144, 2.8)}${fen(-14, 140, 3.4)}</g>
-    ${crete(790, 90, 'r3')}
-    <g class="r4"><path d="M440 900L498 808L766 794L850 900Z"/><path transform="translate(556 730)" d="M4 70 7 52C3 42 6 30 17 25 24 13 40 9 54 13 64 8 80 9 91 17l9-3 4-7 5 6c7 3 12 9 13 17l-7 5-10 1c-3 6-8 9-13 10l-1 21H80l-1-15c-10 4-25 5-37 2l-5 13H26l1-15-5-2-6 17z"/></g>
-    <g class="arbre" transform="translate(74 900)">${arbre}</g><g class="r4">${pendue(4, 720, 15)}${pendue(120, 692, 13)}${pendue(-26, 698, 12)}</g>
-    <g class="arbre" transform="translate(1384 900) scale(-1.1 1.1)">${arbre}</g><g class="r4">${pendue(1450, 702, 14)}${pendue(1322, 672, 13)}</g>
-    <g class="r4">${sapins}</g>${yeux}<rect class="brume" x="0" y="560" width="${W}" height="340"/></svg><div class="fog"></div><div class="fog b"></div>`;
+  const yeux = (debout ? [[150, 1112, 0], [402, 1126, 3.1], [520, 1104, 5.4]] : [[520, 852, 0], [712, 874, 3.1], [985, 862, 5.4], [1236, 848, 1.7], [330, 880, 6.6]]).map(([x, y, d]) => `<g class="yeux" style="animation-delay:-${d}s"><circle cx="${x}" cy="${y}" r="2.3"/><circle cx="${x + 9}" cy="${y}" r="2.3"/></g>`).join('');
+  const L = debout
+    ? { lune: [452, 250, 64], m1: [[70, 470, 210], [330, 430, 230], [560, 500, 200]], m2: [[190, 600, 190], [470, 640, 190], [-10, 650, 160], [640, 600, 170]], b1: 800, b2: 900, ch: [222, 808, .92], v: [[40, 936, 1], [92, 946, .85, 1], [150, 948, .9]], ours: [40, 1010, 1], arbres: [[584, 1150, -1]] }
+    : { lune: [1180, 165, 72], m1: [[210, 300, 290], [560, 350, 270], [880, 290, 290], [1290, 330, 280]], m2: [[40, 440, 250], [390, 430, 250], [720, 480, 230], [1130, 470, 250], [1440, 430, 230]], b1: 660, b2: 740, ch: [850, 610, 1.02], v: [[560, 716, 1.1], [616, 722, .95, 1], [690, 728, 1], [735, 734, .8]], ours: [420, 712, 1.1], arbres: [[74, 900, 1], [1384, 900, -1.1]] };
+  const y1 = x => L.b1 + 14 * Math.sin(x / 130) + 8 * Math.sin(x / 47), y2 = x => L.b2 + 16 * Math.sin(x / 170 + 2) + 6 * Math.sin(x / 60), y3 = x => H - 40 + 10 * Math.sin(x / 110 + 1);
+  const [lx, ly, lr] = L.lune, couche = (c, html, al = 'xMidYMax') => `<svg class="${c}" viewBox="0 0 ${W} ${H}" preserveAspectRatio="${al} slice">${html}</svg>`;
+  const ours = 'M4 70 7 52C3 42 6 30 17 25 24 13 40 9 54 13 64 8 80 9 91 17l9-3 4-7 5 6c7 3 12 9 13 17l-7 5-10 1c-3 6-8 9-13 10l-1 21H80l-1-15c-10 4-25 5-37 2l-5 13H26l1-15-5-2-6 17z';
+  const tombe = (x, y, e, a) => `<g transform="translate(${x} ${y}) rotate(${a}) scale(${e})"><path class="av-l" d="M-13 8V-22a15 15 0 0 1 30 0V8z"/><path class="r4" d="M-16 8V-22a15 15 0 0 1 30 0V8z"/><path class="av-l" d="M-3-27h4v6h6v4H1v12h-4v-12h-6v-4h6z"/></g>`;
+  $('#scene').innerHTML = couche('c-ciel', `<defs>
+      <radialGradient id="g-halo"><stop offset="0" style="stop-color:var(--moon)" stop-opacity=".55"/><stop offset=".35" style="stop-color:var(--moon)" stop-opacity=".2"/><stop offset="1" style="stop-color:var(--moon)" stop-opacity="0"/></radialGradient>
+      <radialGradient id="g-lune" cx=".62" cy=".36" r=".75"><stop offset="0" stop-color="#fffbe6"/><stop offset=".5" style="stop-color:var(--moon)"/><stop offset="1" stop-color="#c98a2c"/></radialGradient>
+      <radialGradient id="g-lueur"><stop offset="0" stop-color="#ffc64a" stop-opacity=".6"/><stop offset="1" stop-color="#ff9a2e" stop-opacity="0"/></radialGradient>
+      <linearGradient id="g-voile" x1="0" y1="0" x2="0" y2="1"><stop offset="0" style="stop-color:var(--voile)" stop-opacity="0"/><stop offset="1" style="stop-color:var(--voile)" stop-opacity="1"/></linearGradient>
+      <radialGradient id="g-horizon"><stop offset="0" style="stop-color:var(--lueur-h)" stop-opacity=".55"/><stop offset="1" style="stop-color:var(--lueur-h)" stop-opacity="0"/></radialGradient>
+      <radialGradient id="g-nuage"><stop offset="0" style="stop-color:var(--voile)" stop-opacity=".5"/><stop offset="1" style="stop-color:var(--voile)" stop-opacity="0"/></radialGradient></defs>
+    <g class="stars">${etoiles}</g><circle cx="${lx}" cy="${ly}" r="${lr * 3.4}" fill="url(#g-halo)"/><circle cx="${lx}" cy="${ly}" r="${lr}" fill="url(#g-lune)"/>
+    <g class="mers" fill="#8a5a1c" opacity=".2" transform="translate(${lx} ${ly}) scale(${lr / 72})"><path d="M-40-22c10-16 30-18 34-6s-8 12-10 22-18 12-24 4-6-12 0-20zM8 12c12-8 28-2 28 10s-14 20-26 14-14-16-2-24zM14-42c8-4 18 0 18 8s-12 10-18 6-8-10 0-14z"/><circle cx="-22" cy="34" r="8"/><circle cx="46" cy="-8" r="6"/><circle cx="-2" cy="54" r="5"/></g>
+    <g fill="url(#g-nuage)"><ellipse cx="${lx - lr * 1.5}" cy="${ly + lr * .55}" rx="${lr * 2.6}" ry="${lr * .22}"/><ellipse cx="${lx + lr * .9}" cy="${ly + lr * .85}" rx="${lr * 2}" ry="${lr * .16}"/><ellipse cx="${W * .22}" cy="${ly * 1.3}" rx="${W * .2}" ry="13"/></g>`, 'xMidYMin')
+    + '<div class="filante"></div>'
+    + couche('c-monts', `<ellipse cx="${L.ch[0] + 180}" cy="${L.b1 - 60}" rx="${W * .62}" ry="300" fill="url(#g-horizon)"/>${L.m1.map(([x, y, w]) => sommet(x, y, w, L.b1 + 20, 1)).join('')}${voile(L.b1 - 200, 220, .5)}${L.m2.map(([x, y, w]) => sommet(x, y, w, L.b2, 2)).join('')}${voile(L.b1 - 130, 260, .42)}<rect class="co1" x="-40" y="${L.b2}" width="${W + 80}" height="${H}"/>`)
+    + '<div class="fog b"></div>'
+    + couche('c-chateau', `${colline(y1, 'co1')}${rang(y1, 26, 26, 13, 'co1')}<g transform="translate(${L.ch[0]} ${L.ch[1]}) scale(${L.ch[2]})">${chateau}</g>${voile(L.b1 + 20, 150, .3)}${colline(y2, 'co2')}${rang(y2, 34, 34, 22, 'co2', 'co1')}${L.v.map(v => maison(...v)).join('')}`)
+    + '<div class="fog"></div>'
+    + couche('c-avant', `<g transform="translate(${L.ours[0]} ${L.ours[1]}) scale(${L.ours[2]})"><path class="av-l" d="M-34 250L-8 72L10 66L150 64L176 92L214 250Z"/><path class="r4" d="M-40 260L-10 78L6 70L120 70L146 98L150 150L182 260Z"/><path class="av-l" transform="translate(2.500 -2)" d="${ours}"/><path class="r4" d="${ours}"/></g>
+      ${L.arbres.map(([x, y, e]) => `<g class="arbre" transform="translate(${x} ${y}) scale(${e} ${Math.abs(e)})">${arbre}</g>`).join('')}${debout ? pendue(508, 966, 14) + pendue(632, 946, 13) : pendue(4, 720, 15) + pendue(120, 692, 13) + pendue(-26, 698, 12) + pendue(1450, 702, 14) + pendue(1322, 672, 13)}
+      ${rang(y3, debout ? 60 : 64, 92, debout ? 46 : 52, 'r4', 'av-l', [L.ours[0] - 30, L.ours[0] + 190])}${colline(y3, 'r4')}${(debout ? [[300, 1196, 1.1, -5], [350, 1204, .9, 6]] : [[1010, 868, 1.2, -5], [1070, 876, 1, 5], [1128, 870, 1.1, -2]]).map(t => tombe(...t)).join('')}${yeux}`);
   const b = []; for (let i = 0; i < 14; i++) { const d = 20 + r() * 28; b.push(`<span class="bat-fly" style="--y:${(3 + r() * 64).toFixed(0)}vh;--s:${(22 + r() * 46).toFixed(0)}px;--d:${d.toFixed(0)}s;--dl:-${(r() * d).toFixed(0)}s"><i>${bat()}</i></span>`); }
   $('#bats').innerHTML = b.join('');
   $('#pendues').innerHTML = [5, 13, 27, 41, 45.5, 58, 72, 84, 91].map((x, i) => `<span class="pendue cs${[2, 1, 3, 2, 1, 3, 2, 1, 3][i]}" data-act="envol" style="left:${x}%;--h:${[62, 44, 54, 58, 40, 50, 62, 42, 54][i]}px;--dl:-${(i * 1.7).toFixed(1)}s;--d1:${(4.6 + (i % 4) * .7).toFixed(1)}s;--d2:${5 + (i * 3) % 7}s"></span>`).join('');
 }
+// Relief : les plans du décor glissent à des vitesses différentes quand on fait défiler la page.
+let cadre = 0;
+function defiler() { cadre = 0; $('#scene').style.setProperty('--defile', Math.min(1, scrollY / 1600).toFixed(3)); }
+addEventListener('scroll', () => { if (!cadre && !matchMedia('(prefers-reduced-motion:reduce)').matches) cadre = requestAnimationFrame(defiler); }, { passive: true });
+matchMedia('(orientation:portrait)').addEventListener?.('change', decor);
 function envol(el) {
   if (el._vol || matchMedia('(prefers-reduced-motion:reduce)').matches || !el.animate) return;
   const k = el.getBoundingClientRect(); if (!k.width) return;
