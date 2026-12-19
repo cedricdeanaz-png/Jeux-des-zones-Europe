@@ -350,6 +350,8 @@ select{max-width:100%;min-width:0}
 .annonce{border-radius:18px;padding:16px 18px;display:grid;gap:6px;border-left:6px solid var(--blood)}
 .annonce.new{border-left-color:var(--moon)}
 .annonce h3{font-size:1.4rem}
+.annonce p{white-space:pre-line}
+.pill.urgent{background:var(--blood);border-color:var(--blood);color:#fff}
 
 /* Dossier */
 .fiche{display:grid;grid-template-columns:auto minmax(0,1fr);gap:12px;align-items:start;border-radius:16px;padding:14px;background:var(--glass-2);border:1px solid var(--line);transition:opacity .2s}
@@ -700,7 +702,10 @@ const CONFIG = {
     journalReporters: '',
     // Identifiant du Google Sheet des résultats (la partie entre /d/ et /edit), partagé en lecture publique.
     // Onglet « Resultats », colonnes : Epreuve | Delegation | Performance | Points
-    feuilleResultats: ''
+    feuilleResultats: '',
+    // Identifiant du Google Sheet des annonces, partagé en lecture publique (laisser '' pour n'utiliser que la liste ANNONCES).
+    // Onglet « Annonces », colonnes : Publier | Date | Type | Titre | Texte | Page à ouvrir ; la ligne la plus basse est la plus récente.
+    feuilleAnnonces: '1BBfmxrmDfJEwTAnGRkXbEp7rGyLUxyY0WaUApfLuM4g'
   }
 };
 
@@ -824,7 +829,7 @@ const PROGRAMME = [
   ]}
 ];
 
-/* Annonces : la plus récente en premier. date facultative au format AAAA-MM-JJ. */
+/* Annonces de secours : affichées tant que le Google Sheet des annonces n'a jamais pu être lu. La plus récente en premier. date facultative au format AAAA-MM-JJ. */
 const ANNONCES = [
   { titre: 'Retour le vendredi 28 mai : pas de vol trop tôt', tag: 'Conseil',
     texte: `Le car quitte le complexe à 9 h et arrive à l'aéroport Henri-Coandă (Otopeni) vers 11 h 30, après environ 2 h 30 de route : réservez un vol à partir du début d'après-midi. Si aucun vol ne convient, préférez un retour le samedi, avec une nuit à Bucarest à la charge de l'équipe : c'est aussi l'occasion de visiter la ville.`, vers: 'infos' },
@@ -996,18 +1001,47 @@ async function chargerFeuille() {
 }
 let etatFeuille = '';
 
+/* ---------- Annonces (Google Sheet, avec copie sur l'appareil pour le hors ligne) ---------- */
+const copieFil = store.get('fil', null);
+let fil = CONFIG.liens.feuilleAnnonces && Array.isArray(copieFil) ? copieFil : ANNONCES, filLu = 0;
+const nouvelle = a => !etat.lues.includes(a.titre);
+function dateAnnonce(t) {
+  const m = t.match(/^(\d{1,2})[/.-](\d{1,2})[/.-](\d{4})$/), n = m ? [m[3], m[2], m[1]] : (t.match(/^(\d{4})-(\d{1,2})-(\d{1,2})$/) || []).slice(1);
+  return n.length && +n[1] >= 1 && +n[1] <= 12 && +n[2] >= 1 && +n[2] <= 31 ? n.map(x => x.padStart(2, '0')).join('-') : '';
+}
+async function chargerAnnonces() {
+  const id = CONFIG.liens.feuilleAnnonces; if (!id || Date.now() - filLu < 60000) return;
+  filLu = Date.now();
+  try {
+    const r = await fetch(`https://docs.google.com/spreadsheets/d/${id}/gviz/tq?tqx=out:csv&headers=1&sheet=Annonces`, { cache: 'no-store' });
+    if (!r.ok) throw new Error(r.status);
+    const lignes = lireCSV(await r.text());
+    if ((lignes[0]?.[0] || '').trim().toLowerCase() !== 'publier') throw new Error('format'); // page d'erreur ou mauvais tableau : on garde ce qu'on a
+    const pages = Object.fromEntries(Object.entries(PAGES).map(([k, v]) => [v.titre.toLowerCase(), k]));
+    const neuf = lignes.slice(1).map(l => l.map(x => x.trim())).filter(l => /^(true|vrai)$/i.test(l[0]) && l[3])
+      .map(l => ({ titre: l[3], tag: l[2] || 'Info', texte: l[4] || '', date: dateAnnonce(l[1] || ''), vers: pages[(l[5] || '').toLowerCase()] || '' })).reverse();
+    store.set('fil', neuf);
+    if (JSON.stringify(neuf) === JSON.stringify(fil)) return;
+    fil = neuf; rendre('accueil'); rendre('annonces'); rendreMenus(); aCourant();
+    if (page === 'accueil') compter();
+    if (page === 'annonces') marquerLues();
+  } catch (e) { /* pas de réseau ou tableau fermé : les dernières annonces reçues restent affichées */ }
+}
+function marquerLues() {
+  if (!fil.some(nouvelle)) return;
+  setTimeout(() => { etat.lues = fil.map(a => a.titre); store.set('lues', etat.lues); rendreMenus(); aCourant(); }, 1500);
+}
+
 /* ---------- État ---------- */
 const etat = {
   jour: 0, filtre: 'tout', epreuve: EPREUVES[0].id,
-  moi: store.get('moi', ''), faites: store.get('fiches', {}), vues: Math.min(store.get('annonces', 0), ANNONCES.length),
+  moi: store.get('moi', ''), faites: store.get('fiches', {}), lues: store.get('lues', null) || ANNONCES.slice(Math.max(0, ANNONCES.length - store.get('annonces', 0))).map(a => a.titre), // titres des annonces déjà lues
   nEleves: 8, nAdultes: 2,
   depot: Object.assign({ ok: false, envoi: false }, store.get('depot', {})),
   vols: null, volsModif: false, // trajets de la délégation ouverte : jamais gardés sur l'appareil
   orga: { data: null, envoi: false, code: '' } // espace organisation : ni le code ni les données ne sont gardés sur l'appareil
 };
 const equipes = () => DELEGATIONS.flatMap(d => (d.equipes > 1 ? Array.from({ length: d.equipes }, (_, i) => `${d.etab}, ${d.ville} (équipe ${i + 1})`) : [`${d.etab}, ${d.ville}`])).concat(estDemo() ? DEMO_EQUIPES : []);
-
-store.set('annonces', etat.vues); // si une annonce a été retirée, la prochaine sera bien signalée comme non lue
 
 /* ---------- Menu ---------- */
 const NAV = [
@@ -1023,7 +1057,7 @@ const TAB = ['accueil', 'programme', auj() < CONFIG.debut ? 'dossier' : 'resulta
 const COURTS = { dossier: 'Dossier', organisation: 'Organisation', depot: 'Dépôt', jeunes: 'Jeunes', classement: 'Classement', securite: 'Sécurité', infos: 'Infos', galerie: 'Images' }; // titres courts, quand la place manque
 
 function rendreMenus() {
-  const neuves = Math.max(0, ANNONCES.length - etat.vues);
+  const neuves = fil.filter(nouvelle).length;
   $('#nav').innerHTML = NAV.map(g => `
     <details class="navgroup" open>
       <summary>${ic('i-bat', 'fill')}<span>${g.t}</span>${ic('i-chev', 'chev')}</summary>
@@ -1057,7 +1091,7 @@ function blocMoi() {
 }
 
 V.accueil = () => {
-  const p = prochain(), a = ANNONCES[0];
+  const p = prochain(), a = fil[0] || { titre: 'Aucune annonce pour le moment', texte: '' };
   return `<div class="stack">
   <div class="hero perche glass">
     <div>
@@ -1212,7 +1246,7 @@ V.classement = () => {
 
 V.annonces = () => `<div class="stack">
   <div class="card glass"><div class="row between"><p class="lead">Le fil officiel de l'organisation : une seule source, lisible par tous, sans réponses qui noient l'information.</p></div></div>
-  ${ANNONCES.map((a, i) => `<article class="annonce glass ${i < ANNONCES.length - etat.vues ? 'new' : ''}"><div class="row"><span class="pill">${esc(a.tag)}</span>${a.date ? `<span class="small muted">${dateFr(a.date)}</span>` : ''}${i < ANNONCES.length - etat.vues ? `<span class="pill culture">Nouveau</span>` : ''}</div><h3>${esc(a.titre)}</h3><p class="muted">${esc(a.texte)}</p>${a.vers ? `<div><a class="btn-croc sombre" href="#${a.vers}" style="margin-top:6px">${PAGES[a.vers].titre}</a></div>` : ''}</article>`).join('')}
+  ${fil.map(a => `<article class="annonce glass ${nouvelle(a) ? 'new' : ''}"><div class="row"><span class="pill ${a.tag.toLowerCase() === 'urgent' ? 'urgent' : ''}">${esc(a.tag)}</span>${a.date ? `<span class="small muted">${dateFr(a.date)}</span>` : ''}${nouvelle(a) ? `<span class="pill culture">Nouveau</span>` : ''}</div><h3>${esc(a.titre)}</h3><p class="muted">${esc(a.texte)}</p>${PAGES[a.vers] ? `<div><a class="btn-croc sombre" href="#${a.vers}" style="margin-top:6px">${PAGES[a.vers].titre}</a></div>` : ''}</article>`).join('') || '<div class="card glass"><p class="muted">Aucune annonce pour le moment.</p></div>'}
   </div>`;
 
 V.jeunes = () => `<div class="stack"><div class="grid g2">
@@ -1451,7 +1485,7 @@ function aller() {
   $('#titre span').textContent = (matchMedia('(max-width:1400px)').matches && COURTS[page]) || PAGES[page].titre;
   document.title = page === 'accueil' ? 'Jeux des Zones Europe 2027' : `${PAGES[page].titre} · Jeux des Zones Europe 2027`;
   fermerMenu(); window.scrollTo(0, 0);
-  if (page === 'annonces' && etat.vues !== ANNONCES.length) { setTimeout(() => { etat.vues = ANNONCES.length; store.set('annonces', etat.vues); rendreMenus(); aCourant(); }, 1500); }
+  if (page === 'annonces') marquerLues();
   if (page === 'accueil') compter();
   if (page === 'programme') centrerJour();
   if (page !== 'dossier') cible = '';
@@ -1622,7 +1656,10 @@ document.addEventListener('animationend', e => e.target.classList?.remove('anime
 
 /* ---------- Démarrage ---------- */
 const jIdx = PROGRAMME.findIndex(p => p.date === auj()); if (jIdx >= 0) etat.jour = jIdx;
-decor(); mode(store.get('mode', 'nuit')); rendreMenus(); tout(); aller(); tic(); setInterval(tic, 1000); chargerFeuille();
+decor(); mode(store.get('mode', 'nuit')); rendreMenus(); tout(); aller(); tic(); setInterval(tic, 1000); chargerFeuille(); chargerAnnonces();
+// Les annonces se mettent à jour toutes les 5 minutes et à chaque retour dans l'application.
+setInterval(() => { if (!document.hidden) chargerAnnonces(); }, 300000);
+document.addEventListener('visibilitychange', () => { if (!document.hidden) chargerAnnonces(); });
 // Mode hors ligne : une fois ouverte, l'application reste consultable sans réseau (sur le site en ligne seulement)
 if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) navigator.serviceWorker.register('sw.js').catch(() => {});
 

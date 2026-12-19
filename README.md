@@ -40,7 +40,7 @@ Tout ce qui change se trouve dans le bloc « DONNÉES DE L'APPLICATION », au d�
 - `DELEGATIONS` : une ligne par équipe retenue, avec sa zone, sa ville et le lien de son Drive ;
 - `PROGRAMME` : les journées et leurs horaires ;
 - `EPREUVES` : les épreuves et leur présentation ;
-- `ANNONCES` : le fil de l'organisation, la plus récente en premier ;
+- `ANNONCES` : les annonces de secours, affichées tant que le Google Sheet des annonces n'a jamais pu être lu ;
 - `RESULTATS` : une ligne par délégation et par épreuve.
 
 Tant que `RESULTATS` est vide, les pages Résultats et Classement montrent un exemple avec des équipes fictives, signalé par un bandeau.
@@ -57,6 +57,16 @@ L'application peut lire les résultats dans un Google Sheet partagé en lecture 
 
 Cette lecture en direct est en place mais n'a pas encore été essayée avec une vraie feuille. À tester avant les Jeux.
 
+## Annonces depuis un Google Sheet
+
+Les annonces se gèrent dans le Google Sheet « JZE 2027 – Annonces (public) », partagé en lecture à toute personne disposant du lien. Ne jamais y écrire de code d'accès ni de donnée personnelle.
+
+- Onglet nommé `Annonces`, colonnes dans cet ordre : `Publier`, `Date`, `Type`, `Titre`, `Texte`, `Page à ouvrir`.
+- Écrire la nouvelle annonce sur la première ligne vide, puis cocher `Publier` en dernier. La ligne la plus basse s'affiche en premier.
+- Décocher `Publier` retire l'annonce de l'application.
+- L'application relit le tableau à l'ouverture, à chaque retour et toutes les 5 minutes.
+- L'identifiant du Sheet se trouve dans `CONFIG.liens.feuilleAnnonces`.
+
 ## Installer l'application sur un téléphone
 
 - **iPhone, iPad** : ouvrir l'adresse dans Safari, toucher Partager, puis « Sur l'écran d'accueil ».
@@ -66,7 +76,7 @@ L'icône des Jeux apparaît alors sur l'écran d'accueil, et l'application s'ouv
 
 ## Hors ligne
 
-Après une première ouverture avec du réseau, l'application reste consultable sans connexion. Dès que le réseau revient, elle recharge la dernière version publiée. Les liens vers Drive et les résultats en direct demandent, eux, une connexion.
+Après une première ouverture avec du réseau, l'application reste consultable sans connexion. Dès que le réseau revient, elle recharge la dernière version publiée. Les dernières annonces reçues restent affichées. Les liens vers Drive et les résultats en direct demandent, eux, une connexion.
 
 ## Réglages mémorisés sur l'appareil
 
