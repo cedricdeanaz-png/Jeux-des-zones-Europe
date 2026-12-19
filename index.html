@@ -203,6 +203,15 @@ ul{margin:0;padding:0;list-style:none}
 .dep-btn{cursor:pointer;display:inline-flex;align-items:center;gap:6px}
 .dep-btn .ic{width:16px;height:16px}
 .pill.attente{border-style:dashed}
+.trajet{border:1px solid var(--line);border-radius:14px;background:var(--glass-2);padding:14px;margin-top:10px}
+.trajet .champs{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:12px;margin-top:10px}
+.trajet label{display:grid;gap:4px;font-weight:800;font-size:.84rem;min-width:0}
+.trajet input,.trajet select,#org-code{width:100%;min-width:0;background:var(--glass-2);border:1px solid var(--line);border-radius:12px;padding:9px 12px;min-height:42px;font-weight:500}
+.trajet label.large{grid-column:1/-1}
+:root[data-mode="nuit"] .trajet input{color-scheme:dark}
+.orga td{vertical-align:top}
+.orga .cell{display:inline-block;min-width:54px;text-align:center;border-radius:8px;padding:2px 6px;font-weight:800;font-size:.82rem;border:1px solid var(--line);white-space:nowrap}
+.orga .complet{background:rgba(73,181,135,.3)}.orga .partiel{background:rgba(246,203,60,.28)}.orga .retard{background:rgba(216,30,60,.34)}
 .row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
 .between{justify-content:space-between}
 hr.aile{border:0;height:10px;margin:6px 0;background:var(--line);
@@ -979,7 +988,9 @@ const etat = {
   jour: 0, filtre: 'tout', epreuve: EPREUVES[0].id,
   moi: store.get('moi', ''), faites: store.get('fiches', {}), vues: Math.min(store.get('annonces', 0), ANNONCES.length),
   nEleves: 8, nAdultes: 2,
-  depot: Object.assign({ ok: false, envoi: false }, store.get('depot', {}))
+  depot: Object.assign({ ok: false, envoi: false }, store.get('depot', {})),
+  vols: null, volsModif: false, // trajets de la délégation ouverte : jamais gardés sur l'appareil
+  orga: { data: null, envoi: false, code: '' } // espace organisation : ni le code ni les données ne sont gardés sur l'appareil
 };
 const equipes = () => DELEGATIONS.flatMap(d => (d.equipes > 1 ? Array.from({ length: d.equipes }, (_, i) => `${d.etab}, ${d.ville} (équipe ${i + 1})`) : [`${d.etab}, ${d.ville}`])).concat(estDemo() ? DEMO_EQUIPES : []);
 
@@ -990,7 +1001,7 @@ const NAV = [
   { t: 'Les Jeux', items: [['accueil', 'Accueil', 'i-home'], ['infos', 'Infos pratiques', 'i-info'], ['galerie', 'Le site en images', 'i-img']] },
   { t: 'La compétition', items: [['programme', 'Programme', 'i-cal'], ['epreuves', 'Épreuves', 'i-flag'], ['delegations', 'Délégations', 'i-users'], ['resultats', 'Résultats', 'i-trophy'], ['classement', 'Classement général', 'i-chart']] },
   { t: 'La vie des Jeux', items: [['annonces', 'Annonces', 'i-mega'], ['jeunes', 'Jeunes reporters et officiels', 'i-cam']] },
-  { t: 'Organisation', items: [['dossier', 'Dossier administratif', 'i-file'], ['depot', 'Espace de dépôt', 'i-up'], ['securite', 'Sécurité et santé', 'i-shield'], ['contacts', 'Contacts', 'i-mail']] }
+  { t: 'Organisation', items: [['dossier', 'Dossier administratif', 'i-file'], ['depot', 'Espace de dépôt', 'i-up'], ['organisation', 'Espace organisation', 'i-users'], ['securite', 'Sécurité et santé', 'i-shield'], ['contacts', 'Contacts', 'i-mail']] }
 ];
 const PAGES = Object.fromEntries(NAV.flatMap(g => g.items).map(i => [i[0], { titre: i[1], picto: i[2] }]));
 const TOP = ['programme', 'epreuves', 'resultats', 'classement', 'annonces'];
@@ -1228,6 +1239,7 @@ async function depotAcces() {
   try {
     const j = await depotAppel({ action: 'etat', deleg, code });
     Object.assign(etat.depot, { ok: true, deleg, code, etab: j.etab, equipes: j.equipes, etat: j.etat });
+    etat.vols = Array.isArray(j.vols) ? j.vols : null; etat.volsModif = false;
     store.set('depot', { deleg, code }); toast('Espace de dépôt ouvert');
   } catch (e) { toast(e.message === 'Failed to fetch' ? 'Pas de connexion : réessayez' : e.message); }
   etat.depot.envoi = false; rendre('dossier');
@@ -1244,12 +1256,93 @@ async function depotEnvoyer(piece, fichiers) {
   d.envoi = false; rendre('dossier'); if (n) toast(n > 1 ? `${n} fichiers déposés` : 'Fichier déposé');
 }
 
+/* ---------- Vols et trajets de la délégation (sous code) ---------- */
+const LIEUX_TRAJET = ['Aéroport Henri-Coandă (OTP)', 'Aéroport Băneasa (BBU)', 'Gare de Bucarest-Nord', 'Directement sur le site', 'Autre (préciser en remarque)'];
+const MOYENS_TRAJET = ['Avion', 'Train', 'Car', 'Voiture'];
+const volVide = sens => ({ sens, date: sens === 'arrivee' ? CONFIG.debut : CONFIG.fin, heure: '', moyen: 'Avion', numero: '', lieu: LIEUX_TRAJET[0], ville: '', personnes: String(10 * (etat.depot.equipes || 1)), contact: '', tel: '', remarque: '' });
+// Repères du programme : car arrivé à l'aéroport vers 11 h 30 le vendredi, équipes sur site avant 17 h le lundi (2 h 30 de route).
+function volAlerte(v) {
+  if (!v.heure || !/OTP|BBU/.test(v.lieu)) return '';
+  if (v.sens === 'arrivee' && (v.date > CONFIG.debut || (v.date === CONFIG.debut && v.heure > '14:00'))) return `Arrivée tardive : il faut être sur le site avant 17 h le 24 mai, après environ 2 h 30 de route. Contactez l'organisation.`;
+  if (v.sens === 'depart' && (v.date < CONFIG.fin || (v.date === CONFIG.fin && v.heure < '13:30'))) return `Départ trop tôt pour la navette : elle arrive à l'aéroport vers 11 h 30 le 28 mai. Contactez l'organisation.`;
+  return '';
+}
+function blocVols() {
+  if (!etat.depot.ok || !etat.vols) return '';
+  const total = 10 * (etat.depot.equipes || 1);
+  const champ = (i, c, t, attr, cls = '') => `<label class="${cls}">${t}<input data-act="vol-champ" data-i="${i}" data-c="${c}" value="${esc(etat.vols[i][c])}" ${attr}></label>`;
+  const choix = (i, c, t, l) => { const x = etat.vols[i][c], o = x && !l.includes(x) ? [x, ...l] : l; return `<label>${t}<select data-act="vol-champ" data-i="${i}" data-c="${c}">${o.map(y => `<option ${y === x ? 'selected' : ''}>${esc(y)}</option>`).join('')}</select></label>`; };
+  const partie = (sens, titre, picto) => {
+    const l = etat.vols.map((v, i) => [v, i]).filter(x => x[0].sens === sens), arr = sens === 'arrivee';
+    const n = l.reduce((t, x) => t + (Number(x[0].personnes) || 0), 0);
+    return `<div style="margin-top:18px"><div class="row between"><h3>${ic(picto)} ${titre}</h3>${l.length ? `<span class="pill ${n === total ? 'ok' : 'culture'}" data-vol-total="${sens}">${n} personne${n > 1 ? 's' : ''} sur ${total}</span>` : `<span class="pill attente">À renseigner</span>`}</div>
+      ${l.map(([v, i], k) => `<div class="trajet"><div class="row between"><b>Trajet ${k + 1}</b><button class="copy" type="button" data-act="vol-retirer" data-i="${i}">Retirer ce trajet</button></div>
+        <div class="champs">${champ(i, 'date', 'Date', 'type="date" min="2027-05-20" max="2027-06-02" required')}${champ(i, 'heure', arr ? `Heure d'arrivée (heure de Roumanie)` : 'Heure de départ (heure de Roumanie)', 'type="time" required')}
+        ${choix(i, 'moyen', 'Moyen de transport', MOYENS_TRAJET)}${champ(i, 'numero', 'N° de vol ou de train', 'type="text" maxlength="80" autocomplete="off" placeholder="Ex. RO 382"')}
+        ${choix(i, 'lieu', arr ? `Lieu d'arrivée` : 'Lieu de départ', LIEUX_TRAJET)}${champ(i, 'ville', arr ? 'En provenance de' : 'À destination de', 'type="text" maxlength="80" autocomplete="off"')}
+        ${champ(i, 'personnes', 'Nombre de personnes', 'type="number" min="1" max="99" inputmode="numeric" required')}${champ(i, 'contact', 'Accompagnateur à joindre', 'type="text" maxlength="80" autocomplete="off"')}
+        ${champ(i, 'tel', 'Son téléphone', 'type="tel" maxlength="80" autocomplete="off"')}${champ(i, 'remarque', 'Remarque (escale, matériel, besoin particulier)', 'type="text" maxlength="300" autocomplete="off"', 'large')}</div>
+        <p class="small" data-vol-alerte="${i}" style="margin-top:8px;font-weight:800">${volAlerte(v)}</p>${v.navette ? `<p class="small" style="margin-top:6px"><span class="pill ok">${ic('i-bus')}Navette : ${esc(v.navette)}</span></p>` : ''}</div>`).join('')}
+      <button class="copy" type="button" data-act="vol-ajouter" data-sens="${sens}" style="margin-top:10px">+ Ajouter un trajet ${arr ? `d'arrivée` : 'de départ'}</button></div>`;
+  };
+  return `<div class="card glass" id="vols-bloc"><h2>${ic('i-plane')}Nos vols et trajets</h2>
+    <p class="muted">Pour organiser les navettes entre l'aéroport et le site. Si la délégation voyage en plusieurs groupes, ajoutez un trajet par groupe. Ces informations ne sont visibles que par votre délégation et par l'organisation.</p>
+    ${partie('arrivee', 'Arrivée en Roumanie', 'i-plane')}${partie('depart', 'Départ de Roumanie', 'i-bus')}
+    <div class="row" style="margin-top:18px"><button class="btn-croc" type="button" data-act="vol-enregistrer" ${etat.depot.envoi ? 'disabled' : ''}>${ic('i-up')}Enregistrer nos trajets</button><span class="small muted" id="vols-etat">${etat.volsModif ? 'Modifications non enregistrées' : ''}</span></div></div>`;
+}
+async function volsEnregistrer() {
+  const faux = $$('#vols-bloc input').find(x => !x.checkValidity());
+  if (faux) { faux.reportValidity(); return; }
+  const d = etat.depot; d.envoi = true; rendre('dossier');
+  try { const j = await depotAppel({ action: 'vols', deleg: d.deleg, code: d.code, vols: etat.vols }); etat.vols = j.vols; etat.volsModif = false; toast('Trajets enregistrés'); }
+  catch (e) { toast(e.message === 'Failed to fetch' ? 'Pas de connexion : rien n\'est enregistré' : e.message); }
+  d.envoi = false; rendre('dossier');
+}
+
+/* ---------- Espace organisation (lecture seule, sous code) ---------- */
+async function orgaOuvrir(code) {
+  if (!code) return toast('Saisissez le code organisation');
+  const o = etat.orga; o.envoi = true; rendre('organisation');
+  try { o.data = await depotAppel({ action: 'organisation', code }); o.code = code; o.heure = new Date().toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' }); }
+  catch (e) { toast(e.message === 'Failed to fetch' ? 'Pas de connexion : réessayez' : e.message); }
+  o.envoi = false; rendre('organisation');
+}
+V.organisation = () => {
+  const o = etat.orga, d = o.data;
+  if (!d) return `<div class="stack"><div class="card glass"><h2>${ic('i-users')}Espace organisation</h2>
+    <p class="muted">Réservé aux organisateurs et à la direction administrative et financière : suivi des pièces déposées et des trajets de toutes les délégations. Les délégations déposent leurs pièces dans <a href="#dossier">Dossier administratif</a>.</p>
+    <div class="row" style="margin-top:12px"><input id="org-code" type="password" autocomplete="off" maxlength="20" placeholder="Code organisation" aria-label="Code organisation" style="flex:0 1 240px">
+    <button class="btn-croc" type="button" data-act="orga-ouvrir" ${o.envoi ? 'disabled' : ''}>${ic('i-right')}${o.envoi ? 'Ouverture…' : 'Ouvrir'}</button></div>
+    <p class="small muted" style="margin-top:10px">Le code n'est pas gardé sur cet appareil : il est redemandé à chaque ouverture.</p></div></div>`;
+  const ds = [...d.delegations].sort((a, b) => b.retards - a.retards || a.avancement - b.avancement || a.ville.localeCompare(b.ville, 'fr'));
+  const lien = u => /^https:\/\/(drive|docs)\.google\.com\//.test(u || '') ? u : '';
+  const nomD = x => `<b>${esc(x.ville)}</b><br><span class="small muted">${esc(x.etab)}${x.equipes > 1 ? ` · ${x.equipes} équipes` : ''}</span>`;
+  const jourFr = x => /^\d{4}-\d\d-\d\d$/.test(x) ? dateFr(x).replace(' 2027', '') : x;
+  const trajets = sens => {
+    const l = ds.flatMap(x => x.vols.filter(v => v.sens === sens).map(v => ({ ...v, d: x }))).sort((a, b) => (a.date + a.heure).localeCompare(b.date + b.heure));
+    const sans = ds.filter(x => !x.vols.some(v => v.sens === sens)), arr = sens === 'arrivee', n = l.reduce((t, v) => t + (Number(v.personnes) || 0), 0);
+    return `<div class="card glass orga"><div class="row between"><h2>${ic(arr ? 'i-plane' : 'i-bus')}${arr ? 'Arrivées' : 'Départs'}</h2><span class="pill">${n} personne${n > 1 ? 's' : ''}</span></div>
+      ${l.length ? `<div class="tablewrap"><table><thead><tr><th>Quand</th><th>Délégation</th><th>Trajet</th><th class="num">Pers.</th><th>Contact</th><th>Navette</th></tr></thead><tbody>${l.map(v => `<tr><td><b>${esc(v.heure)}</b><br><span class="small">${esc(jourFr(v.date))}</span></td><td>${nomD(v.d)}</td><td>${esc([v.moyen, v.numero].filter(Boolean).join(' '))}<br><span class="small muted">${esc(v.lieu)}${v.ville ? ` · ${arr ? 'de' : 'vers'} ${esc(v.ville)}` : ''}</span>${v.remarque ? `<br><span class="small">${esc(v.remarque)}</span>` : ''}${volAlerte(v) ? `<br><span class="pill alerte">Horaire à vérifier</span>` : ''}</td><td class="num">${esc(v.personnes)}</td><td>${esc(v.contact)}<br><span class="small">${esc(v.tel)}</span></td><td>${esc(v.navette) || '<span class="muted">À prévoir</span>'}</td></tr>`).join('')}</tbody></table></div>` : ''}
+      ${sans.length ? `<p class="small muted" style="margin-top:10px"><b>Pas encore renseigné (${sans.length}) :</b> ${sans.map(x => esc(x.ville)).join(', ')}</p>` : ''}</div>`;
+  };
+  return `<div class="stack"><div class="card glass"><div class="row between"><div><p class="eyebrow">${esc(d.personne)}</p><h2>${ic('i-users')}Espace organisation</h2></div>
+      <div class="row"><button class="copy" type="button" data-act="orga-maj" ${o.envoi ? 'disabled' : ''}>${o.envoi ? 'Mise à jour…' : 'Actualiser'}</button><button class="copy" type="button" data-act="orga-sortir">Fermer l'espace</button></div></div>
+    <div class="row" style="margin-top:10px"><span class="pill ok">Dossiers complets : ${ds.filter(x => x.complet).length} sur ${ds.length}</span><span class="pill ${ds.some(x => x.retards) ? 'alerte' : ''}">Délégations en retard : ${ds.filter(x => x.retards).length}</span><span class="pill">Consulté à ${esc(o.heure)}</span></div>
+    <div class="row" style="margin-top:12px">${lien(d.transports) ? btnLien(d.transports, 'Fichier des transports', 'i-bus') : ''}</div>
+    <p class="small muted" style="margin-top:10px">Les liens vers Drive s'ouvrent seulement pour les personnes avec qui la ligue a partagé le dossier.</p></div>
+  <div class="card glass orga"><h2>${ic('i-file')}Les pièces des dossiers</h2><div class="tablewrap"><table><thead><tr><th>Délégation</th><th class="num">Avancement</th>${d.pieces.map(p => `<th>${esc(p)}</th>`).join('')}<th>Dernier dépôt</th><th>Drive</th></tr></thead>
+    <tbody>${ds.map(x => `<tr><td>${nomD(x)}</td><td class="num">${Math.round(x.avancement * 100)} %</td>${x.cellules.map(c => `<td><span class="cell ${['complet', 'partiel', 'retard'].includes(c.etat) ? c.etat : ''}">${esc(c.texte)}</span></td>`).join('')}<td>${esc(x.dernier) || '–'}</td><td>${lien(x.url) ? `<a href="${esc(x.url)}" target="_blank" rel="noopener">Ouvrir</a>` : '–'}</td></tr>`).join('')}</tbody></table></div>
+    <p class="small muted" style="margin-top:10px">Vert : complet. Jaune : commencé. Rouge : échéance passée. Le compte porte sur le nombre de fichiers, pas sur leur contenu.</p></div>
+  ${trajets('arrivee')}${trajets('depart')}</div>`;
+};
+
 V.dossier = () => {
   const n = FICHES.filter(f => etat.faites[f.id]).length, pc = Math.round(n / FICHES.length * 100), a = auj();
   return `<div class="stack">
   <div class="card glass"><div class="row" style="gap:18px;flex-wrap:nowrap"><div class="lunaison" style="--p:${pc}"><b>${n}/${FICHES.length}</b></div>
     <div><h2>Mon suivi du dossier</h2><p class="muted">Cochez chaque fiche prête : la lune se remplit. Ce suivi reste sur cet appareil, il ne remplace pas le dépôt ci-dessous.</p></div></div></div>
   ${blocDepot()}
+  ${blocVols()}
   <div class="grid g2">
     <div class="stack" style="gap:10px">${FICHES.map(f => `<div class="fiche ${etat.faites[f.id] ? 'faite' : ''}"><input type="checkbox" id="fi-${f.id}" data-act="fiche" data-id="${f.id}" ${etat.faites[f.id] ? 'checked' : ''} aria-label="${esc(f.nom)} déposée">
       <div><h3><label for="fi-${f.id}">${esc(f.nom)}</label></h3><p class="small" style="font-weight:800">${esc(f.qui)}</p><p class="small muted">${esc(f.d)}</p>
@@ -1288,7 +1381,7 @@ V.infos = () => `<div class="stack"><div class="grid g2">
   <div class="card glass"><h2>${ic('i-pin')}Le lieu</h2><dl class="kv"><dt>Site</dt><dd>Complexe Cheile Grădiștei Fundata</dd><dt>Adresse</dt><dd>Comuna Fundata, nr. 124, Județul Brașov, România</dd><dt>Téléphone</dt><dd>+40 724 372 257</dd><dt>Distance</dt><dd>180 km de l'aéroport, environ 2 h 30 de route</dd></dl>
     <div class="row" style="margin-top:14px"><a class="btn-croc" href="${CONFIG.liens.carte}" target="_blank" rel="noopener">${ic('i-pin')}Voir sur la carte</a><a class="btn-croc sombre" href="${CONFIG.liens.site}" target="_blank" rel="noopener">${ic('i-link')}Site du complexe</a></div></div>
   <div class="card glass"><h2>${ic('i-plane')}Arriver et repartir</h2><dl class="kv"><dt>Aéroports</dt><dd>Bucarest Henri-Coandă (OTP) ou Bucarest Băneasa (BBU)</dd><dt>Accueil</dt><dd>Lundi 24 mai, arrivée sur site <b>avant 17 h</b>, impératif</dd><dt>Fin des épreuves</dt><dd>Jeudi 27 mai, puis cérémonie de clôture</dd><dt>Départ</dt><dd>Vendredi 28 mai. Le car quitte le complexe à 9 h et arrive à l'aéroport Henri-Coandă (Otopeni) vers 11 h 30, après environ 2 h 30 de route : réservez un vol à partir du début d'après-midi. Si aucun vol ne convient, préférez un retour le samedi, avec une nuit à Bucarest à la charge de l'équipe : c'est aussi l'occasion de visiter la ville.</dd></dl></div>
-  <div class="card glass"><h2>${ic('i-bus')}Navettes</h2><ul class="list"><li>Prise en charge à l'aéroport et transfert vers l'hébergement.</li><li>Navette retour le vendredi vers l'aéroport, assurée par l'organisation : environ 2 h 30 de route. Départ du complexe à 9 h : vols à prévoir à partir du début d'après-midi.</li><li>Déplacements des épreuves et des visites du mercredi pris en charge.</li><li>Tout autre déplacement ou nuitée reste à la charge des équipes.</li></ul></div>
+  <div class="card glass"><h2>${ic('i-bus')}Navettes</h2><ul class="list"><li>Prise en charge à l'aéroport et transfert vers l'hébergement.</li><li>Navette retour le vendredi vers l'aéroport, assurée par l'organisation : environ 2 h 30 de route. Départ du complexe à 9 h : vols à prévoir à partir du début d'après-midi.</li><li>Indiquez vos horaires de vol dans <a href="#dossier">Dossier administratif</a>, avec le code de votre délégation.</li><li>Déplacements des épreuves et des visites du mercredi pris en charge.</li><li>Tout autre déplacement ou nuitée reste à la charge des équipes.</li></ul></div>
   <div class="card glass"><h2>${ic('i-euro')}Le forfait</h2><p><b class="d" style="font-family:var(--font-d);font-size:2.4rem">350 €</b> par participant</p><p class="muted">Hébergement, restauration, transferts, matériel et installations. Soit 3 500 € pour une équipe de 10 personnes.</p><p class="small muted" style="margin-top:8px">Une assurance annulation est vivement conseillée. Aucun remboursement du voyage ne sera réalisé.</p><a class="btn-croc sombre" href="#dossier" style="margin-top:12px">Calculer mon forfait</a></div>
   </div></div>`;
 
@@ -1427,7 +1520,13 @@ document.addEventListener('click', e => {
   else if (a === 'choisir-moi') { etat.moi = t.dataset.nom; store.set('moi', etat.moi); ['delegations', 'resultats', 'classement', 'depot'].forEach(rendre); fermer(); toast('Délégation enregistrée'); }
   else if (a === 'fermer') fermer();
   else if (a === 'dep-acces') depotAcces();
-  else if (a === 'dep-sortir') { etat.depot = { ok: false, envoi: false }; store.set('depot', {}); rendre('dossier'); }
+  else if (a === 'dep-sortir') { if (etat.volsModif && !confirm('Vos horaires ne sont pas enregistrés. Quitter quand même ?')) return; etat.vols = null; etat.volsModif = false; etat.depot = { ok: false, envoi: false }; store.set('depot', {}); rendre('dossier'); }
+  else if (a === 'vol-ajouter') { if (etat.vols.length >= 10) return toast('10 trajets au plus'); etat.vols.push(volVide(t.dataset.sens)); etat.volsModif = true; rendre('dossier'); }
+  else if (a === 'vol-retirer') { etat.vols.splice(+t.dataset.i, 1); etat.volsModif = true; rendre('dossier'); }
+  else if (a === 'vol-enregistrer') volsEnregistrer();
+  else if (a === 'orga-ouvrir') orgaOuvrir(($('#org-code')?.value || '').trim().toUpperCase());
+  else if (a === 'orga-maj') orgaOuvrir(etat.orga.code);
+  else if (a === 'orga-sortir') { etat.orga = { data: null, envoi: false, code: '' }; rendre('organisation'); }
   else if (a === 'charte') charte();
   else if (a === 'mot') { const m = $('#mot').classList.toggle('open'); t.textContent = m ? 'Replier' : 'Lire la suite'; }
   else if (a === 'nuee') nuee(t);
@@ -1443,12 +1542,21 @@ document.addEventListener('change', e => {
   else if (a === 'moi') { etat.moi = t.value; store.set('moi', etat.moi); ['delegations', 'resultats', 'classement', 'depot'].forEach(rendre); if (etat.moi) toast('Délégation enregistrée'); }
 });
 document.addEventListener('input', e => {
+  const c = e.target.dataset;
+  if (c?.act === 'vol-champ' && etat.vols?.[+c.i]) {
+    const v = etat.vols[+c.i]; v[c.c] = e.target.value; etat.volsModif = true; $('#vols-etat').textContent = 'Modifications non enregistrées';
+    $(`[data-vol-alerte="${c.i}"]`).textContent = volAlerte(v);
+    const p = $(`[data-vol-total="${v.sens}"]`), n = etat.vols.filter(x => x.sens === v.sens).reduce((t, x) => t + (Number(x.personnes) || 0), 0), total = 10 * (etat.depot.equipes || 1);
+    if (p) { p.textContent = `${n} personne${n > 1 ? 's' : ''} sur ${total}`; p.className = `pill ${n === total ? 'ok' : 'culture'}`; }
+    return;
+  }
   if (e.target.dataset?.act !== 'calc') return;
   etat.nEleves = Math.max(0, +$('#n-eleves').value || 0); etat.nAdultes = Math.max(0, +$('#n-adultes').value || 0);
   $('#total').textContent = ((etat.nEleves + etat.nAdultes) * 350).toLocaleString('fr-FR') + ' €';
 });
 document.addEventListener('keydown', e => {
   if (e.key === 'Escape') { fermer(); fermerMenu(); }
+  if (e.key === 'Enter' && e.target.id === 'org-code') orgaOuvrir(e.target.value.trim().toUpperCase());
   const rail = e.target.closest?.('.rail'); if (rail && (e.key === 'ArrowRight' || e.key === 'ArrowLeft')) { e.preventDefault(); rail.scrollBy({ left: (e.key === 'ArrowRight' ? 1 : -1) * (rail.querySelector('figure').offsetWidth + 12), behavior: 'smooth' }); }
 });
 $('#burger').addEventListener('click', () => { $('#side').classList.add('on'); $('#voile').classList.add('on'); });
@@ -1456,6 +1564,7 @@ $('#voile').addEventListener('click', fermerMenu);
 $('#mode').addEventListener('click', () => mode(document.documentElement.dataset.mode === 'nuit' ? 'jour' : 'nuit'));
 $('#installer').addEventListener('click', installer);
 window.addEventListener('hashchange', aller);
+window.addEventListener('beforeunload', e => { if (etat.volsModif) e.preventDefault(); });
 document.addEventListener('animationend', e => e.target.classList?.remove('anime', 'tampon'));
 
 /* ---------- Démarrage ---------- */
