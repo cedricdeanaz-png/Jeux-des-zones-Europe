@@ -106,10 +106,12 @@ function doGet() {
 function doPost(e) {
   let q;
   try { q = JSON.parse(e.postData.contents); } catch (err) { return json({ ok: false, erreur: 'Requête illisible.' }); }
+  if (q.action === 'organisation') return json(orgReponse(q.code)); // voir Organisation.gs
   const deleg = trouverDelegation(q.deleg, q.code);
   if (!deleg) return json({ ok: false, erreur: 'Code de délégation incorrect.' });
 
-  if (q.action === 'etat') return json({ ok: true, etab: deleg.etab, equipes: deleg.equipes, etat: compter(deleg) });
+  if (q.action === 'etat') return json({ ok: true, etab: deleg.etab, equipes: deleg.equipes, etat: compter(deleg), vols: trLire(deleg.id) });
+  if (q.action === 'vols') return json(trEnregistrer(deleg, q.vols));
 
   if (q.action === 'deposer') {
     if (!PIECES[q.piece]) return json({ ok: false, erreur: 'Pièce inconnue.' });
@@ -127,7 +129,9 @@ function doPost(e) {
       const f = dossier.createFile(Utilities.newBlob(octets, q.type, nom));
       f.setDescription('Fichier d\'origine : ' + String(q.nom || '').slice(0, 200));
       journal().appendRow([new Date(), deleg.etab + ', ' + deleg.ville, PIECES[q.piece], nom, Math.round(octets.length / 1024), f.getUrl()]);
-      return json({ ok: true, nom, etat: compter(deleg) });
+      const etat = compter(deleg);
+      tbMemoriser(deleg.id, { comptes: etat, url: dossierDelegation(deleg).getUrl() }); // pour l'espace organisation
+      return json({ ok: true, nom, etat });
     } finally { verrou.releaseLock(); }
   }
   return json({ ok: false, erreur: 'Action inconnue.' });
