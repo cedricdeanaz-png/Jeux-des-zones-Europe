@@ -574,6 +574,80 @@ footer.pied p{text-align:center;font-size:.82rem;color:var(--muted)}
   .tour .nom{font-size:.78rem}
   .barre{grid-template-columns:36px minmax(0,1fr) 52px}
 }
+/* ===== Formes rondes, couleurs par catégorie et gestes ===== */
+/* Pastilles de filtre */
+.chip{--c:var(--blood);--ci:#fff;clip-path:none;border-radius:999px;min-height:44px;padding:6px 16px 6px 8px;font-weight:800;white-space:nowrap;transition:background .2s,color .2s,border-color .2s,transform .15s,box-shadow .2s}
+.chip .rond{display:grid;place-items:center;width:30px;height:30px;border-radius:50%;background:var(--glass-3);color:var(--ink);transition:background .2s,color .2s}
+.chip .rond .ic{width:17px;height:17px}
+.chip .nb{min-width:20px;padding:0 6px;border-radius:999px;background:var(--glass-3);font-size:.74rem;font-weight:900;line-height:20px;text-align:center}
+.chip.vide{opacity:.5}
+.chip[aria-pressed="true"],.chip[aria-selected="true"]{background:var(--c);color:var(--ci);box-shadow:0 6px 18px -6px var(--c);opacity:1}
+.chip[aria-pressed="true"] :is(.rond,.nb),.chip[aria-selected="true"] .rond{background:rgba(255,255,255,.24);color:inherit}
+.t-sport{--c:#2f7fd0;--ci:#fff}
+.t-culture{--c:#f0c02f;--ci:#1c1340}
+.t-ceremonie{--c:#d81e3c;--ci:#fff}
+.t-orga{--c:#7a67c9;--ci:#fff}
+.chip:active,.raccourci:active,.epreuve:active,.copy:active,.jour-nav button:active,.tabbar a:active{transform:scale(.95)}
+.valeur{clip-path:none;border-radius:999px}
+/* Boutons */
+.btn-croc{border-radius:999px;padding-right:24px}
+.btn-croc::before{border-radius:50%;background-size:118%}
+.btn-patte,.fiche input{border-radius:50%;background-size:118%}
+.btn-patte .ic{right:-5px;bottom:-5px}
+.copy{border-radius:999px;padding:4px 16px}
+.topmenu a{border-radius:999px}
+.navlink{border-radius:999px}
+.navlink[aria-current="page"]{clip-path:none;padding-left:14px;padding-right:12px;box-shadow:0 6px 16px -8px var(--blood)}
+select,input[type="number"],input[type="search"],#dep-code{border-radius:16px}
+.raccourci{border-radius:22px;transition:background .2s,transform .15s}
+.raccourci .ic{box-sizing:content-box;width:20px;height:20px;padding:9px;border-radius:50%;background:var(--glass-3)}
+/* Programme */
+.timeline{padding-left:46px;grid-template-columns:minmax(0,1fr)}
+.etape .pill{white-space:normal}
+.timeline::before{left:16px}
+.etape{border-left:4px solid var(--c,var(--line));animation:monte .4s cubic-bezier(.2,.8,.3,1) calc(var(--i,0)*45ms) backwards}
+.etape::before{display:none}
+.etape .noeud{position:absolute;left:-50px;top:12px;width:36px;height:36px;border-radius:50%;display:grid;place-items:center;background:var(--c);color:var(--ci);box-shadow:0 0 0 4px var(--sky-2)}
+.etape .noeud .ic{width:19px;height:19px}
+.etape button.lien,:root[data-mode="jour"] .etape button.lien{display:inline-flex;align-items:center;gap:8px;min-height:42px;margin-top:4px;padding:6px 10px 6px 16px;border:1px solid var(--c);border-radius:999px;color:var(--ink);font-weight:800;font-size:.92rem;text-decoration:none}
+.etape button.lien .ic{width:18px;height:18px}
+.etape button.lien:hover{background:var(--c);color:var(--ci)}
+.jour-nav{display:flex;justify-content:space-between;gap:10px}
+.jour-nav button{display:inline-flex;align-items:center;gap:8px;min-height:48px;padding:8px 20px;border:1px solid var(--line);border-radius:999px;background:var(--glass);font-weight:800;transition:background .2s,transform .15s}
+.jour-nav button:hover{background:var(--blood);color:#fff}
+.jour-nav .suiv{margin-left:auto}
+@keyframes monte{from{opacity:0;transform:translateY(14px)}}
+/* Épreuves : titre à côté du picto, bouton bien visible */
+.epreuve{grid-template-columns:58px minmax(0,1fr);grid-template-rows:auto 1fr auto;gap:8px 14px;align-content:stretch;border-radius:22px;transition:transform .2s,border-color .25s}
+.epreuve h3{align-self:center;padding-right:44px}
+.epreuve .muted,.epreuve .bas{grid-column:1/-1}
+.epreuve .bas{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.epreuve .voir,:root[data-mode="jour"] .epreuve .voir{padding:7px 10px 7px 14px;border-radius:999px;background:var(--blood);color:#fff}
+.epreuve .voir .ic{width:16px;height:16px}
+.epreuve:hover .picto{animation:stamp .55s ease-out}
+/* Pastille « non lu » de la barre du bas */
+.tabbar a{position:relative;transition:background .2s,transform .15s}
+.tabbar .badge{position:absolute;top:1px;left:calc(50% + 5px);min-width:19px;height:19px;padding:0 5px;font-size:.66rem}
+@media (max-width:860px){
+  .tabbar{border-radius:30px}
+  .tabbar a,.tabbar button{border-radius:24px}
+  /* Les fiches montent du bas de l'écran, à portée de pouce */
+  .modal{padding:0;place-items:end stretch}
+  .modal .box{width:100%;border-radius:28px 28px 0 0;padding-bottom:calc(26px + env(safe-area-inset-bottom,0px));animation:tiroir .32s cubic-bezier(.2,.85,.3,1)}
+}
+@keyframes tiroir{from{transform:translateY(60%)}to{transform:none}}
+@media (max-width:560px){
+  /* Jours et filtres glissent d'un bord à l'autre de la carte */
+  .jours,.chips{margin-left:-20px;margin-right:-20px;padding-left:20px;padding-right:20px}
+  .chips{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;padding-bottom:10px;margin-bottom:-10px;-webkit-mask:linear-gradient(90deg,transparent,#000 20px,#000 calc(100% - 34px),transparent);mask:linear-gradient(90deg,transparent,#000 20px,#000 calc(100% - 34px),transparent)}
+  .chips::-webkit-scrollbar{display:none}
+  .chip{flex:none}
+  .raccourci{gap:8px;padding:8px;font-size:.95rem}
+  .raccourci .ic{width:18px;height:18px;padding:7px}
+  .epreuve .griffe{width:62px;height:62px}
+  th,td{padding:10px 8px}
+  th{font-size:.64rem;letter-spacing:.02em}
+}
 @media (prefers-reduced-motion:reduce){
   *,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}
   .bats{display:none}
@@ -1064,7 +1138,7 @@ function rendreMenus() {
       <div class="navlist">${g.items.map(([id, t, p]) => `<a class="navlink" href="#${id}" data-page="${id}">${ic(p)}<span>${t}</span>${id === 'annonces' && neuves ? `<span class="badge" title="Annonces non lues">${neuves}</span>` : ''}</a>`).join('')}</div>
     </details>`).join('');
   $('#topmenu').innerHTML = TOP.map(id => `<a href="#${id}" data-page="${id}">${PAGES[id].titre.replace(' général', '')}</a>`).join('');
-  $('#tabbar').innerHTML = TAB.map(id => `<a href="#${id}" data-page="${id}">${ic(PAGES[id].picto)}<span>${COURTS[id] || PAGES[id].titre}</span></a>`).join('') + `<button type="button" data-act="menu">${ic('i-menu')}<span>Menu</span></button>`;
+  $('#tabbar').innerHTML = TAB.map(id => `<a href="#${id}" data-page="${id}">${ic(PAGES[id].picto)}<span>${COURTS[id] || PAGES[id].titre}</span>${id === 'annonces' && neuves ? `<b class="badge" title="Annonces non lues">${neuves}</b>` : ''}</a>`).join('') + `<button type="button" data-act="menu">${ic('i-menu')}<span>Menu</span></button>`;
 }
 
 /* ---------- Vues ---------- */
@@ -1147,21 +1221,25 @@ function carrousel(titre) {
 }
 
 const TYPES = { tout: 'Tout', sport: 'Sport', culture: 'Culture', ceremonie: 'Cérémonies', orga: 'Organisation' };
+const PICTOS = { tout: 'i-cal', sport: 'i-flag', culture: 'i-castle', ceremonie: 'i-star', orga: 'i-users' };
 V.programme = () => {
   const a = auj(), j = PROGRAMME[etat.jour];
   const items = j.items.filter(i => etat.filtre === 'tout' || i.type === etat.filtre);
+  const nb = k => k === 'tout' ? j.items.length : j.items.filter(i => i.type === k).length;
+  const av = PROGRAMME[etat.jour - 1], ap = PROGRAMME[etat.jour + 1];
   return `<div class="stack">
   <div class="card glass"><div class="row between"><div><p class="eyebrow">Programme prévisionnel</p><p class="lead">Choisissez un jour. Quelques lieux et horaires restent à confirmer : ils sont signalés et seront mis à jour ici.</p></div>
     </div>
     <div class="jours" role="tablist" aria-label="Jours">${PROGRAMME.map((p, i) => `<button class="cercueil" role="tab" type="button" aria-selected="${i === etat.jour}" data-act="jour" data-i="${i}" aria-label="${p.jour} ${Number(p.date.slice(8))} mai, ${p.titre}">${p.date === a ? `<svg class="auj" viewBox="0 0 100 42"><use href="#i-bat"/></svg>` : ''}<span class="fond"><span>${p.jour}</span><b>${Number(p.date.slice(8))}</b><span>mai</span><small>${p.titre}</small></span><span class="couvercle"><svg viewBox="0 0 100 42" aria-hidden="true"><use href="#i-bat"/></svg><span>${p.jour.slice(0, 3)}</span><b>${Number(p.date.slice(8))}</b></span></button>`).join('')}</div>
-    <div class="chips" role="group" aria-label="Filtrer">${Object.entries(TYPES).map(([k, v]) => `<button class="chip" type="button" aria-pressed="${etat.filtre === k}" data-act="filtre" data-f="${k}">${v}</button>`).join('')}</div>
+    <div class="chips" role="group" aria-label="Filtrer">${Object.entries(TYPES).map(([k, v]) => `<button class="chip t-${k} ${nb(k) ? '' : 'vide'}" type="button" aria-pressed="${etat.filtre === k}" data-act="filtre" data-f="${k}"><span class="rond">${ic(PICTOS[k])}</span>${v}<span class="nb">${nb(k)}</span></button>`).join('')}</div>
   </div>
-  <div class="timeline">${items.length ? items.map((i, n) => `<article class="etape glass">
+  <div class="timeline">${items.length ? items.map((i, n) => `<article class="etape glass t-${i.type}" style="--i:${n}"><span class="noeud">${ic(PICTOS[i.type])}</span>
       <div class="row"><span class="pill ${i.type}">${TYPES[i.type]}</span>${i.heure ? `<span class="pill alerte">${ic('i-clock')}${esc(i.heure)}</span>` : i.h ? `<span class="pill">${ic('i-clock')}${esc(i.h)}</span>` : `<span class="pill attente">${ic('i-clock')}Horaire à confirmer</span>`}</div>
       <h3>${esc(i.t)}</h3>${i.d ? `<p class="muted">${esc(i.d)}</p>` : ''}
       ${i.lieu ? `<div class="meta"><span>${ic('i-pin')}${esc(i.lieu)}</span></div>` : ''}
-      ${i.ep ? `<button class="lien" type="button" data-act="epreuve" data-id="${i.ep}">Fiche de l'épreuve</button>` : ''}
+      ${i.ep ? `<button class="lien" type="button" data-act="epreuve" data-id="${i.ep}">Fiche de l'épreuve ${ic('i-right')}</button>` : ''}
     </article>`).join('') : `<div class="etape glass"><p class="muted">Rien dans cette catégorie ce jour-là.</p></div>`}</div>
+  <div class="jour-nav">${av ? `<button type="button" data-act="jour" data-haut="1" data-i="${etat.jour - 1}">${ic('i-left')}${av.jour}</button>` : ''}${ap ? `<button class="suiv" type="button" data-act="jour" data-haut="1" data-i="${etat.jour + 1}">${ap.jour}${ic('i-right')}</button>` : ''}</div>
   </div>`;
 };
 
@@ -1170,8 +1248,8 @@ V.epreuves = () => `<div class="stack">
   <div class="grid g3">${EPREUVES.map(e => `<button class="epreuve glass" type="button" data-act="epreuve" data-id="${e.id}">
     <svg class="griffe" aria-hidden="true"><use href="#i-griffe"/></svg>
     <span class="picto">${ic(e.picto)}</span><h3>${esc(e.nom)}</h3><p class="muted">${esc(e.accroche)}</p>
-    <span class="pill">${ic('i-cal')}${esc(e.jour.split(' (')[0].split(' · ')[0])}</span>
-    <span class="voir">Ouvrir la fiche ${ic('i-right')}</span></button>`).join('')}</div>
+    <span class="bas"><span class="pill">${ic('i-cal')}${esc(e.jour.split(' (')[0].split(' · ')[0])}</span>
+    <span class="voir">La fiche ${ic('i-right')}</span></span></button>`).join('')}</div>
   </div>`;
 
 function ficheEpreuve(id) {
@@ -1227,7 +1305,7 @@ V.resultats = () => {
   return `<div class="stack">${bandeauDemo()}
   ${etatFeuille === 'erreur' ? `<div class="demo">Les résultats en ligne ne répondent pas pour l'instant. Vérifiez votre connexion, puis rechargez la page.</div>` : ''}
   <div class="card glass"><p class="lead">Choisissez une épreuve pour voir son classement.</p>
-    <div class="chips" role="tablist" aria-label="Épreuves">${EPREUVES.map(x => `<button class="chip" role="tab" type="button" aria-selected="${x.id === e.id}" data-act="res" data-id="${x.id}">${ic(x.picto)}${esc(x.nom)}</button>`).join('')}</div></div>
+    <div class="chips" role="tablist" aria-label="Épreuves">${EPREUVES.map(x => `<button class="chip" role="tab" type="button" aria-selected="${x.id === e.id}" data-act="res" data-id="${x.id}"><span class="rond">${ic(x.picto)}</span>${esc(x.nom)}</button>`).join('')}</div></div>
   <div class="card glass"><div class="row between"><h2>${ic(e.picto)}${esc(e.nom)}</h2><span class="pill">${ic('i-cal')}${esc(e.jour)}</span></div>
     ${res.length ? `<div class="tablewrap"><table><thead><tr><th>Rang</th><th>Délégation</th><th>Performance</th><th class="num">Points</th></tr></thead><tbody>${res.map((r, i) => `<tr class="${r.delegation === etat.moi ? 'moi' : ''}"><td><span class="rang r${i + 1}">${i + 1}</span></td><td><b>${esc(r.delegation)}</b></td><td>${esc(r.perf)}</td><td class="num">${r.points}</td></tr>`).join('')}</tbody></table></div>`
       : `<div class="row"><p class="muted">Pas encore de résultat pour cette épreuve. Ils s'afficheront ici dès la fin de l'épreuve.</p></div>`}
@@ -1488,6 +1566,7 @@ function aller() {
   if (page === 'annonces') marquerLues();
   if (page === 'accueil') compter();
   if (page === 'programme') centrerJour();
+  centrerFiltre();
   if (page !== 'dossier') cible = '';
   if (page === 'dossier') {
     const d = etat.depot;
@@ -1495,6 +1574,21 @@ function aller() {
     viser();
   }
 }
+function allerJour(i, haut) {
+  if (!PROGRAMME[i] || i === etat.jour) return;
+  etat.jour = i; rendre('programme'); centrerJour(); centrerFiltre();
+  if (haut) window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+// Garde le filtre choisi visible quand la rangée défile.
+function centrerFiltre() { const l = $('.view.on .chips'), c = l?.querySelector('[aria-pressed="true"],[aria-selected="true"]'); if (c) l.scrollLeft += c.getBoundingClientRect().left - l.getBoundingClientRect().left - (l.clientWidth - c.offsetWidth) / 2; }
+// Glisser le doigt sur le programme : jour suivant ou précédent.
+let doigt = null;
+document.addEventListener('touchstart', e => { const p = e.touches[0]; doigt = e.touches.length === 1 && e.target.closest('.timeline') ? { x: p.clientX, y: p.clientY } : null; }, { passive: true });
+document.addEventListener('touchend', e => {
+  if (!doigt) return;
+  const p = e.changedTouches[0], dx = p.clientX - doigt.x, dy = p.clientY - doigt.y; doigt = null;
+  if (Math.abs(dx) > 70 && Math.abs(dx) > 2.5 * Math.abs(dy)) allerJour(etat.jour + (dx < 0 ? 1 : -1), true);
+}, { passive: true });
 // Garde le jour choisi visible dans la rangée.
 function centrerJour() { const j = $('.jours'), c = $('.cercueil[aria-selected="true"]'); if (j && c) j.scrollLeft = c.offsetLeft - j.offsetLeft - (j.clientWidth - c.offsetWidth) / 2; }
 const aCourant = () => $$('[data-page]').forEach(a => a.getAttribute('data-page') === page ? a.setAttribute('aria-current', 'page') : a.removeAttribute('aria-current'));
@@ -1595,12 +1689,12 @@ function mode(m) {
 document.addEventListener('click', e => {
   const t = e.target.closest('[data-act]'); if (e.target.id === 'modal') return fermer(); if (!t) return;
   const a = t.dataset.act;
-  if (a === 'jour') { etat.jour = +t.dataset.i; rendre('programme'); centrerJour(); }
-  else if (a === 'filtre') { etat.filtre = t.dataset.f; rendre('programme'); centrerJour(); }
+  if (a === 'jour') allerJour(+t.dataset.i, t.dataset.haut);
+  else if (a === 'filtre') { etat.filtre = t.dataset.f; rendre('programme'); centrerJour(); centrerFiltre(); }
   else if (a === 'aller-a') { cible = t.dataset.cible; if (page === 'dossier') viser(); else location.hash = 'dossier'; }
   else if (a === 'epreuve') ficheEpreuve(t.dataset.id);
   else if (a === 'voir-res') { etat.epreuve = t.dataset.id; rendre('resultats'); fermer(); location.hash = 'resultats'; }
-  else if (a === 'res') { etat.epreuve = t.dataset.id; rendre('resultats'); }
+  else if (a === 'res') { etat.epreuve = t.dataset.id; rendre('resultats'); centrerFiltre(); }
   else if (a === 'deleg') ficheDeleg(t.dataset.id);
   else if (a === 'choisir-moi') { etat.moi = t.dataset.nom; store.set('moi', etat.moi); ['accueil', 'delegations', 'resultats', 'classement', 'depot', ...(etat.depot.ok || etat.volsModif ? [] : ['dossier'])].forEach(rendre); fermer(); toast('Délégation enregistrée'); }
   else if (a === 'fermer') fermer();
