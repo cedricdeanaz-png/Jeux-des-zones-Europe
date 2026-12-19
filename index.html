@@ -203,6 +203,17 @@ ul{margin:0;padding:0;list-style:none}
 .dep-btn{cursor:pointer;display:inline-flex;align-items:center;gap:6px}
 .dep-btn .ic{width:16px;height:16px}
 .pill.attente{border-style:dashed}
+.raccourcis{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,145px),1fr));gap:10px;margin-top:12px}
+.raccourci{display:flex;align-items:center;gap:10px;min-height:56px;padding:10px 12px;border:1px solid var(--line);border-radius:14px;background:var(--glass-2);color:var(--ink);font-weight:800;line-height:1.2;text-align:left;text-decoration:none}
+.raccourci:hover{background:var(--glass-3)}
+.raccourci .ic{flex:none;color:var(--moon)}
+:root[data-mode="jour"] .raccourci .ic{color:var(--blood)}
+.sommaire{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;margin:-4px 0}
+.sommaire::-webkit-scrollbar{display:none}
+.sommaire .copy{flex:none;background:var(--glass-2);display:inline-flex;align-items:center;gap:6px}
+.sommaire .ic{width:16px;height:16px}
+#depot-bloc,#vols-bloc,#dates-bloc,#forfait-bloc,#fiches-bloc{scroll-margin-top:120px}
+#titre{min-width:0}#titre span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .trajet{border:1px solid var(--line);border-radius:14px;background:var(--glass-2);padding:14px;margin-top:10px}
 .trajet .champs{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:12px;margin-top:10px}
 .trajet label{display:grid;gap:4px;font-weight:800;font-size:.84rem;min-width:0}
@@ -369,7 +380,9 @@ select{max-width:100%;min-width:0}
 .contact{border-radius:18px;padding:16px;display:grid;gap:4px}
 .contact h3{font-size:1.3rem}
 .contact .mail{font-weight:800;word-break:break-all}
-.copy{background:none;border:1px solid var(--line);border-radius:10px;padding:4px 10px;font-size:.78rem;font-weight:800;justify-self:start}
+.copy{background:none;border:1px solid var(--line);border-radius:10px;padding:4px 12px;min-height:40px;font-size:.84rem;font-weight:800;justify-self:start}
+.contact .mail{display:inline-flex;align-items:center;min-height:40px}
+#dep-code{background:var(--glass-2);border:1px solid var(--line);border-radius:12px;padding:9px 12px;min-height:42px}
 .copy:hover{background:var(--glass-3)}
 .urgence{font-family:var(--font-d);font-size:4rem;line-height:1;color:var(--blood)}
 
@@ -1005,7 +1018,9 @@ const NAV = [
 ];
 const PAGES = Object.fromEntries(NAV.flatMap(g => g.items).map(i => [i[0], { titre: i[1], picto: i[2] }]));
 const TOP = ['programme', 'epreuves', 'resultats', 'classement', 'annonces'];
-const TAB = ['accueil', 'programme', 'resultats', 'annonces'];
+// Barre du bas : le dossier avant les Jeux, les résultats à partir du premier jour.
+const TAB = ['accueil', 'programme', auj() < CONFIG.debut ? 'dossier' : 'resultats', 'annonces'];
+const COURTS = { dossier: 'Dossier', organisation: 'Organisation', depot: 'Dépôt', jeunes: 'Jeunes', classement: 'Classement', securite: 'Sécurité', infos: 'Infos', galerie: 'Images' }; // titres courts, quand la place manque
 
 function rendreMenus() {
   const neuves = Math.max(0, ANNONCES.length - etat.vues);
@@ -1015,7 +1030,7 @@ function rendreMenus() {
       <div class="navlist">${g.items.map(([id, t, p]) => `<a class="navlink" href="#${id}" data-page="${id}">${ic(p)}<span>${t}</span>${id === 'annonces' && neuves ? `<span class="badge" title="Annonces non lues">${neuves}</span>` : ''}</a>`).join('')}</div>
     </details>`).join('');
   $('#topmenu').innerHTML = TOP.map(id => `<a href="#${id}" data-page="${id}">${PAGES[id].titre.replace(' général', '')}</a>`).join('');
-  $('#tabbar').innerHTML = TAB.map(id => `<a href="#${id}" data-page="${id}">${ic(PAGES[id].picto)}<span>${PAGES[id].titre}</span></a>`).join('') + `<button type="button" data-act="menu">${ic('i-menu')}<span>Menu</span></button>`;
+  $('#tabbar').innerHTML = TAB.map(id => `<a href="#${id}" data-page="${id}">${ic(PAGES[id].picto)}<span>${COURTS[id] || PAGES[id].titre}</span></a>`).join('') + `<button type="button" data-act="menu">${ic('i-menu')}<span>Menu</span></button>`;
 }
 
 /* ---------- Vues ---------- */
@@ -1029,6 +1044,16 @@ function prochain() {
   if (a > CONFIG.fin) return { t: 'Les Jeux sont terminés', d: 'Merci à toutes les délégations. Retrouvez les résultats et les images.', v: 'classement', b: 'Voir le classement' };
   if (a >= CONFIG.debut) { const j = PROGRAMME.find(p => p.date === a); return { t: `Aujourd'hui : ${j ? j.titre.toLowerCase() : 'les Jeux'}`, d: j ? j.items.map(i => i.t).join(' · ') : '', v: 'programme', b: 'Le programme du jour' }; }
   return { t: e.t, d: `${dateFr(e.date)}, ${delai(e.date)}. ${e.d}`, v: e.date < CONFIG.debut ? 'dossier' : 'programme', b: e.date < CONFIG.debut ? 'Ouvrir le dossier' : 'Voir le programme' };
+}
+
+/* ---------- Ma délégation : raccourcis de l'accueil ---------- */
+function blocMoi() {
+  const avant = auj() < CONFIG.debut, lien = (h, p, t) => `<a class="raccourci" href="#${h}">${ic(p)}<span>${t}</span></a>`;
+  const vers = (c, p, t) => `<button class="raccourci" type="button" data-act="aller-a" data-cible="${c}">${ic(p)}<span>${t}</span></button>`;
+  return `<div class="card glass"><div class="row between"><h2>${ic('i-star')}${etat.moi ? esc(etat.moi) : 'Ma délégation'}</h2>${etat.moi ? `<a class="copy" href="#delegations" style="display:inline-flex;align-items:center;text-decoration:none">Changer</a>` : ''}</div>
+    ${etat.moi ? '' : `<div class="row" style="margin-top:8px"><select data-act="moi" aria-label="Choisir ma délégation"><option value="">Choisir ma délégation…</option>${equipes().map(e => `<option>${esc(e)}</option>`).join('')}</select></div>`}
+    <div class="raccourcis">${avant ? vers('depot-bloc', 'i-up', 'Déposer nos pièces') + vers('vols-bloc', 'i-plane', 'Indiquer nos vols') + lien('epreuves', 'i-file', 'Lire les règlements') + lien('infos', 'i-info', 'Préparer le voyage')
+      : lien('programme', 'i-cal', 'Programme du jour') + lien('resultats', 'i-trophy', 'Résultats') + vers('vols-bloc', 'i-plane', 'Nos vols') + lien('securite', 'i-shield', 'Sécurité et santé')}</div></div>`;
 }
 
 V.accueil = () => {
@@ -1052,9 +1077,7 @@ V.accueil = () => {
     </div>
   </div>
 
-  <div class="grid g4">
-    ${[[5, 'jours de Jeux'], [EPREUVES.length, 'épreuves'], [ZONES.filter(z => !z.hors).length, `zones d'Europe`], [EQUIPES_ATTENDUES, 'équipes attendues'], [8, 'élèves par équipe, 4 filles et 4 garçons']].map(([n, l]) => `<div class="stat glass"><b data-compte="${n}">${n}</b><span>${l}</span></div>`).join('')}
-  </div>
+  ${blocMoi()}
 
   <div class="grid g2">
     <div class="card glass"><div class="next"><div>
@@ -1063,6 +1086,10 @@ V.accueil = () => {
     <div class="card glass"><div class="next"><div>
       <p class="eyebrow">Dernière annonce</p><h3>${esc(a.titre)}</h3><p class="muted">${esc(a.texte)}</p>
       <a class="btn-croc" href="#annonces" style="margin-top:10px">Toutes les annonces</a></div></div></div>
+  </div>
+
+  <div class="grid g4">
+    ${[[5, 'jours de Jeux'], [EPREUVES.length, 'épreuves'], [ZONES.filter(z => !z.hors).length, `zones d'Europe`], [EQUIPES_ATTENDUES, 'équipes attendues'], [8, 'élèves par équipe, 4 filles et 4 garçons']].map(([n, l]) => `<div class="stat glass"><b data-compte="${n}">${n}</b><span>${l}</span></div>`).join('')}
   </div>
 
   <div class="card glass">
@@ -1205,6 +1232,19 @@ V.galerie = () => `<div class="stack">${carrousel('Le site en images')}
 
 /* ---------- Dépôt des pièces ---------- */
 const attendu = (p, eq) => p.par === 'deleg' ? 1 : p.par === 'eleve' ? 8 * eq : p.par === 'adulte' ? 2 * eq : 0;
+// Avancement réel, d'après les fichiers reçus (les pièces « si besoin » ne comptent pas).
+function bilanDepot() {
+  const d = etat.depot; if (!d.ok) return '';
+  let total = 0, recu = 0; PIECES.forEach(p => { const a = attendu(p, d.equipes || 1); total += a; recu += Math.min(a, d.etat?.[p.id] || 0); });
+  return `<p style="margin-top:8px"><span class="pill ${recu >= total ? 'ok' : 'culture'}">${ic('i-up')}Déposé : ${recu} pièce${recu > 1 ? 's' : ''} sur ${total}</span></p>`;
+}
+// Mène à une partie du dossier. Les vols n'apparaissent qu'une fois le code saisi : en attendant, on montre le dépôt.
+let cible = '';
+function viser() {
+  if (!cible || page !== 'dossier') return;
+  const el = $('#' + cible); (el || $('#depot-bloc'))?.scrollIntoView();
+  if (el || !etat.depot.envoi) { if (!el && cible === 'vols-bloc' && !etat.depot.ok) return toast('Saisissez le code de votre délégation'); cible = ''; }
+}
 function blocDepot() {
   const d = etat.depot, eq = d.equipes || 1, a = auj();
   const lignes = PIECES.map(p => {
@@ -1223,7 +1263,7 @@ function blocDepot() {
     tete = `<p class="muted">Choisissez votre délégation et saisissez le code transmis par l'organisation. Les pièces déposées ne sont visibles que par l'équipe d'organisation.</p>
       <div class="row" style="margin-top:10px"><select id="dep-deleg" aria-label="Délégation"><option value="">Votre délégation…</option>${DELEGATIONS.map(x => `<option value="${x.id}" ${x.id === sel ? 'selected' : ''}>${esc(x.etab)}, ${esc(x.ville)}</option>`).join('')}</select>
       <input id="dep-code" type="text" inputmode="text" autocomplete="off" autocapitalize="characters" maxlength="12" placeholder="Code" aria-label="Code de délégation" value="${esc(d.code || '')}" style="flex:0 1 140px;text-transform:uppercase">
-      <button class="btn-croc" type="button" data-act="dep-acces" ${d.envoi ? 'disabled' : ''}>${ic('i-up')}Accéder</button></div>`;
+      <button class="btn-croc" type="button" data-act="dep-acces" ${d.envoi ? 'disabled' : ''}>${ic('i-up')}${d.envoi ? 'Ouverture…' : 'Accéder'}</button></div>`;
   } else tete = `<div class="row between"><p><b>${esc(d.etab)}</b> · ${eq} équipe${eq > 1 ? 's' : ''}</p><button class="copy" type="button" data-act="dep-sortir">Changer de délégation</button></div>
       <p class="small muted" style="margin-top:6px">PDF, JPG ou PNG, 10 Mo au plus par fichier. Les fichiers sont renommés automatiquement au format Lycée_Ville_Pays. Vous pouvez en déposer plusieurs à la fois.</p>`;
   return `<div class="card glass" id="depot-bloc"><h2>${ic('i-up')}Déposer les pièces de ma délégation</h2><div class="row" style="margin-bottom:10px">${btnLien('https://cedricdeanaz-png.github.io/Jeux-des-zones-Europe/documents/JZE2027_Dossier_administratif.pdf', 'Télécharger le dossier administratif', 'i-file')}</div>${tete}<div class="pieces">${lignes}</div></div>`;
@@ -1232,17 +1272,17 @@ async function depotAppel(q) {
   const r = await fetch(CONFIG.depotURL, { method: 'POST', body: JSON.stringify(q) });
   const j = await r.json(); if (!j.ok) throw new Error(j.erreur || 'Erreur'); return j;
 }
-async function depotAcces() {
-  const deleg = $('#dep-deleg')?.value, code = ($('#dep-code')?.value || '').trim().toUpperCase();
+async function depotAcces(auto) {
+  const deleg = auto ? etat.depot.deleg : $('#dep-deleg')?.value, code = auto ? etat.depot.code : ($('#dep-code')?.value || '').trim().toUpperCase();
   if (!deleg || !code) return toast('Choisissez la délégation et saisissez le code');
   Object.assign(etat.depot, { deleg, code, envoi: true }); rendre('dossier');
   try {
     const j = await depotAppel({ action: 'etat', deleg, code });
     Object.assign(etat.depot, { ok: true, deleg, code, etab: j.etab, equipes: j.equipes, etat: j.etat });
     etat.vols = Array.isArray(j.vols) ? j.vols : null; etat.volsModif = false;
-    store.set('depot', { deleg, code }); toast('Espace de dépôt ouvert');
-  } catch (e) { toast(e.message === 'Failed to fetch' ? 'Pas de connexion : réessayez' : e.message); }
-  etat.depot.envoi = false; rendre('dossier');
+    store.set('depot', { deleg, code }); if (!auto) toast('Espace de dépôt ouvert');
+  } catch (e) { if (!auto) toast(e.message === 'Failed to fetch' ? 'Pas de connexion : réessayez' : e.message); }
+  etat.depot.envoi = false; rendre('dossier'); viser();
 }
 const lireBase64 = f => new Promise((ok, ko) => { const r = new FileReader(); r.onload = () => ok(String(r.result).split(',')[1]); r.onerror = ko; r.readAsDataURL(f); });
 async function depotEnvoyer(piece, fichiers) {
@@ -1340,16 +1380,17 @@ V.dossier = () => {
   const n = FICHES.filter(f => etat.faites[f.id]).length, pc = Math.round(n / FICHES.length * 100), a = auj();
   return `<div class="stack">
   <div class="card glass"><div class="row" style="gap:18px;flex-wrap:nowrap"><div class="lunaison" style="--p:${pc}"><b>${n}/${FICHES.length}</b></div>
-    <div><h2>Mon suivi du dossier</h2><p class="muted">Cochez chaque fiche prête : la lune se remplit. Ce suivi reste sur cet appareil, il ne remplace pas le dépôt ci-dessous.</p></div></div></div>
+    <div><h2>Mon suivi du dossier</h2><p class="muted">Cochez chaque fiche prête : la lune se remplit. Ce suivi reste sur cet appareil, il ne remplace pas le dépôt ci-dessous.</p>${bilanDepot()}</div></div></div>
+  <div class="sommaire" role="group" aria-label="Aller à">${[['depot-bloc', 'i-up', 'Pièces'], ['vols-bloc', 'i-plane', 'Vols'], ['fiches-bloc', 'i-file', 'Fiches'], ['dates-bloc', 'i-cal', 'Dates'], ['forfait-bloc', 'i-euro', 'Forfait']].map(([c, p, t]) => `<button class="copy" type="button" data-act="aller-a" data-cible="${c}">${ic(p)}${t}</button>`).join('')}</div>
   ${blocDepot()}
   ${blocVols()}
   <div class="grid g2">
-    <div class="stack" style="gap:10px">${FICHES.map(f => `<div class="fiche ${etat.faites[f.id] ? 'faite' : ''}"><input type="checkbox" id="fi-${f.id}" data-act="fiche" data-id="${f.id}" ${etat.faites[f.id] ? 'checked' : ''} aria-label="${esc(f.nom)} déposée">
+    <div class="stack" id="fiches-bloc" style="gap:10px">${FICHES.map(f => `<div class="fiche ${etat.faites[f.id] ? 'faite' : ''}"><input type="checkbox" id="fi-${f.id}" data-act="fiche" data-id="${f.id}" ${etat.faites[f.id] ? 'checked' : ''} aria-label="${esc(f.nom)} déposée">
       <div><h3><label for="fi-${f.id}">${esc(f.nom)}</label></h3><p class="small" style="font-weight:800">${esc(f.qui)}</p><p class="small muted">${esc(f.d)}</p>
       <div class="row" style="margin-top:6px">${f.quand ? `<span class="pill ${f.quand < a ? '' : 'culture'}">${ic('i-clock')}${dateFr(f.quand)} · ${delai(f.quand)}</span>` : `<span class="pill alerte">Le plus tôt possible</span>`}${f.charte ? `<button class="copy" type="button" data-act="charte">Lire la charte</button>` : ''}</div></div></div>`).join('')}</div>
     <div class="stack">
-      <div class="card glass"><h2>${ic('i-cal')}Les dates</h2><div class="dates">${ECHEANCES.map(e => `<div class="dateitem ${e.date < a ? 'passe' : ''}"><b>${dateFr(e.date)}</b><div><div style="font-weight:800">${esc(e.t)}</div><div class="small muted">${esc(e.d)} ${e.date >= a ? `<span class="pill">${delai(e.date)}</span>` : ''}</div></div></div>`).join('')}</div></div>
-      <div class="card glass"><h2>${ic('i-euro')}Le forfait</h2><p class="muted">350 € par membre de la délégation : hébergement, restauration, transferts vers le centre, matériel et installations.</p>
+      <div class="card glass" id="dates-bloc"><h2>${ic('i-cal')}Les dates</h2><div class="dates">${ECHEANCES.map(e => `<div class="dateitem ${e.date < a ? 'passe' : ''}"><b>${dateFr(e.date)}</b><div><div style="font-weight:800">${esc(e.t)}</div><div class="small muted">${esc(e.d)} ${e.date >= a ? `<span class="pill">${delai(e.date)}</span>` : ''}</div></div></div>`).join('')}</div></div>
+      <div class="card glass" id="forfait-bloc"><h2>${ic('i-euro')}Le forfait</h2><p class="muted">350 € par membre de la délégation : hébergement, restauration, transferts vers le centre, matériel et installations.</p>
         <div class="calc" style="margin-top:12px"><label for="n-eleves">Élèves<input type="number" id="n-eleves" min="0" max="20" value="${etat.nEleves}" data-act="calc"></label><label for="n-adultes">Accompagnateurs<input type="number" id="n-adultes" min="0" max="6" value="${etat.nAdultes}" data-act="calc"></label><output id="total" for="n-eleves n-adultes">${((etat.nEleves + etat.nAdultes) * 350).toLocaleString('fr-FR')} €</output></div>
         <p class="small muted" style="margin-top:10px">Règlement par virement bancaire uniquement. Une assurance annulation est vivement conseillée : en cas d'annulation, l'hébergement et la restauration peuvent être remboursés selon la retenue du prestataire, le voyage ne l'est pas.</p></div>
       <div class="card glass"><h2>${ic('i-file')}Nommer les fichiers</h2><p class="muted">Toutes les fiches portent un nom au format</p><p style="font-family:var(--font-d);font-size:1.6rem;margin:6px 0">Lycée_Ville_Pays</p><p class="small muted">Vos données sont réservées au service habilité de l'AEFE et conservées une année. Pour y accéder, les rectifier ou les effacer : dpo.aefe@diplomatie.gouv.fr</p></div>
@@ -1407,12 +1448,21 @@ function aller() {
   const h = location.hash.slice(1); page = V[h] ? h : 'accueil';
   $$('.view').forEach(v => v.classList.toggle('on', v.id === 'v-' + page));
   $$('[data-page]').forEach(a => a.getAttribute('data-page') === page ? a.setAttribute('aria-current', 'page') : a.removeAttribute('aria-current'));
-  $('#titre span').textContent = PAGES[page].titre;
+  $('#titre span').textContent = (matchMedia('(max-width:1400px)').matches && COURTS[page]) || PAGES[page].titre;
   document.title = page === 'accueil' ? 'Jeux des Zones Europe 2027' : `${PAGES[page].titre} · Jeux des Zones Europe 2027`;
   fermerMenu(); window.scrollTo(0, 0);
   if (page === 'annonces' && etat.vues !== ANNONCES.length) { setTimeout(() => { etat.vues = ANNONCES.length; store.set('annonces', etat.vues); rendreMenus(); aCourant(); }, 1500); }
   if (page === 'accueil') compter();
+  if (page === 'programme') centrerJour();
+  if (page !== 'dossier') cible = '';
+  if (page === 'dossier') {
+    const d = etat.depot;
+    if (!d.ok && d.deleg && d.code && !d.envoi && !etat.rouvert) { etat.rouvert = true; depotAcces(true); } // code déjà enregistré sur cet appareil
+    viser();
+  }
 }
+// Garde le jour choisi visible dans la rangée.
+function centrerJour() { const j = $('.jours'), c = $('.cercueil[aria-selected="true"]'); if (j && c) j.scrollLeft = c.offsetLeft - j.offsetLeft - (j.clientWidth - c.offsetWidth) / 2; }
 const aCourant = () => $$('[data-page]').forEach(a => a.getAttribute('data-page') === page ? a.setAttribute('aria-current', 'page') : a.removeAttribute('aria-current'));
 
 function tic() {
@@ -1511,17 +1561,18 @@ function mode(m) {
 document.addEventListener('click', e => {
   const t = e.target.closest('[data-act]'); if (e.target.id === 'modal') return fermer(); if (!t) return;
   const a = t.dataset.act;
-  if (a === 'jour') { etat.jour = +t.dataset.i; rendre('programme'); }
-  else if (a === 'filtre') { etat.filtre = t.dataset.f; rendre('programme'); }
+  if (a === 'jour') { etat.jour = +t.dataset.i; rendre('programme'); centrerJour(); }
+  else if (a === 'filtre') { etat.filtre = t.dataset.f; rendre('programme'); centrerJour(); }
+  else if (a === 'aller-a') { cible = t.dataset.cible; if (page === 'dossier') viser(); else location.hash = 'dossier'; }
   else if (a === 'epreuve') ficheEpreuve(t.dataset.id);
   else if (a === 'voir-res') { etat.epreuve = t.dataset.id; rendre('resultats'); fermer(); location.hash = 'resultats'; }
   else if (a === 'res') { etat.epreuve = t.dataset.id; rendre('resultats'); }
   else if (a === 'deleg') ficheDeleg(t.dataset.id);
-  else if (a === 'choisir-moi') { etat.moi = t.dataset.nom; store.set('moi', etat.moi); ['delegations', 'resultats', 'classement', 'depot'].forEach(rendre); fermer(); toast('Délégation enregistrée'); }
+  else if (a === 'choisir-moi') { etat.moi = t.dataset.nom; store.set('moi', etat.moi); ['accueil', 'delegations', 'resultats', 'classement', 'depot', ...(etat.depot.ok || etat.volsModif ? [] : ['dossier'])].forEach(rendre); fermer(); toast('Délégation enregistrée'); }
   else if (a === 'fermer') fermer();
   else if (a === 'dep-acces') depotAcces();
   else if (a === 'dep-sortir') { if (etat.volsModif && !confirm('Vos horaires ne sont pas enregistrés. Quitter quand même ?')) return; etat.vols = null; etat.volsModif = false; etat.depot = { ok: false, envoi: false }; store.set('depot', {}); rendre('dossier'); }
-  else if (a === 'vol-ajouter') { if (etat.vols.length >= 10) return toast('10 trajets au plus'); etat.vols.push(volVide(t.dataset.sens)); etat.volsModif = true; rendre('dossier'); }
+  else if (a === 'vol-ajouter') { if (etat.vols.length >= 10) return toast('10 trajets au plus'); etat.vols.push(volVide(t.dataset.sens)); etat.volsModif = true; rendre('dossier'); $(`#vols-bloc [data-i="${etat.vols.length - 1}"][data-c="heure"]`)?.focus(); }
   else if (a === 'vol-retirer') { etat.vols.splice(+t.dataset.i, 1); etat.volsModif = true; rendre('dossier'); }
   else if (a === 'vol-enregistrer') volsEnregistrer();
   else if (a === 'orga-ouvrir') orgaOuvrir(($('#org-code')?.value || '').trim().toUpperCase());
@@ -1539,7 +1590,7 @@ document.addEventListener('change', e => {
   const t = e.target, a = t.dataset?.act;
   if (a === 'fiche') { etat.faites[t.dataset.id] = t.checked; store.set('fiches', etat.faites); rendre('dossier'); if (t.checked) $('#fi-' + t.dataset.id)?.classList.add('tampon'); }
   else if (a === 'dep-fichier') { if (t.files?.length) depotEnvoyer(t.dataset.piece, [...t.files]); t.value = ''; }
-  else if (a === 'moi') { etat.moi = t.value; store.set('moi', etat.moi); ['delegations', 'resultats', 'classement', 'depot'].forEach(rendre); if (etat.moi) toast('Délégation enregistrée'); }
+  else if (a === 'moi') { etat.moi = t.value; store.set('moi', etat.moi); ['accueil', 'delegations', 'resultats', 'classement', 'depot', ...(etat.depot.ok || etat.volsModif ? [] : ['dossier'])].forEach(rendre); if (etat.moi) toast('Délégation enregistrée'); }
 });
 document.addEventListener('input', e => {
   const c = e.target.dataset;
@@ -1557,10 +1608,12 @@ document.addEventListener('input', e => {
 document.addEventListener('keydown', e => {
   if (e.key === 'Escape') { fermer(); fermerMenu(); }
   if (e.key === 'Enter' && e.target.id === 'org-code') orgaOuvrir(e.target.value.trim().toUpperCase());
+  if (e.key === 'Enter' && e.target.id === 'dep-code') depotAcces();
   const rail = e.target.closest?.('.rail'); if (rail && (e.key === 'ArrowRight' || e.key === 'ArrowLeft')) { e.preventDefault(); rail.scrollBy({ left: (e.key === 'ArrowRight' ? 1 : -1) * (rail.querySelector('figure').offsetWidth + 12), behavior: 'smooth' }); }
 });
 $('#burger').addEventListener('click', () => { $('#side').classList.add('on'); $('#voile').classList.add('on'); });
 $('#voile').addEventListener('click', fermerMenu);
+$('#nav').addEventListener('click', e => { if (e.target.closest('a')) fermerMenu(); }); // même si la page est déjà ouverte
 $('#mode').addEventListener('click', () => mode(document.documentElement.dataset.mode === 'nuit' ? 'jour' : 'nuit'));
 $('#installer').addEventListener('click', installer);
 window.addEventListener('hashchange', aller);
